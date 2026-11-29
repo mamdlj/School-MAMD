@@ -881,6 +881,21 @@ if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('l
  window.addExam=()=>{let x={subject:$('exSubject').value.trim(),type:$('exType').value,date:$('exDate').value,time:$('exTime').value,note:$('exNote').value.trim()};if(!x.subject||!dateOK(x.date))return toast('نام درس و تاریخ معتبر امتحان را وارد کن.');db.exams.push(x);['exSubject','exDate','exDateDisplay','exTime','exNote'].forEach(id=>$(id).value='');persist();toast('امتحان ثبت شد.');};
  window.addTask=()=>{let x={title:$('taskTitle').value.trim(),subject:$('taskSubject').value.trim(),due:$('taskDue').value,note:$('taskNote').value.trim(),done:false};if(!x.title||x.title.length>180||x.due&&!dateOK(x.due))return toast('عنوان تکلیف یا تاریخ مهلت معتبر نیست.');db.tasks.push(x);['taskTitle','taskSubject','taskDue','taskDueDisplay','taskNote'].forEach(id=>$(id).value='');persist();toast('تکلیف ثبت شد.');};
  window.cloudLogout=async()=>{try{await cloudQueue;}catch(e){}localStorage.removeItem('school_mamd_cloud_token');cloudToken='';$('authGate').hidden=true;setCloudStatus('ذخیره محلی · خارج از حساب');toast('از حساب ابری خارج شدی؛ اطلاعات این دستگاه حفظ شده است.');};
+ window.finishCloudLogin=async token=>{
+  cloudToken=token;localStorage.setItem('school_mamd_cloud_token',token);
+  const result=await apiCall('/api/data',{headers:{Authorization:'Bearer '+token}});
+  const local=JSON.parse(localStorage.getItem(KEY)||'null')||db,remote=result.data;
+  const hasData=x=>!!x&&(['timetable','exams','grades','reportGrades','tasks'].some(k=>Array.isArray(x[k])&&x[k].length)||!!(x.profile&&x.profile.name));
+  let chosen=remote;
+  if(hasData(local)&&hasData(remote)&&JSON.stringify(local)!==JSON.stringify(remote)){
+   const choice=await ask({title:'انتخاب نسخه اطلاعات',message:'اطلاعات این دستگاه و فضای ابری با هم تفاوت دارند. برای جلوگیری از حذف ناخواسته، مشخص کن کدام نسخه نگه داشته شود.',fields:[{k:'source',label:'نسخه موردنظر',type:'select',value:'دریافت اطلاعات ابری',opts:['دریافت اطلاعات ابری','ارسال اطلاعات این دستگاه']}]});
+   if(!choice){localStorage.removeItem('school_mamd_cloud_token');cloudToken='';cloudGate('login','ورود لغو شد؛ اطلاعات محلی دست‌نخورده باقی ماند.');return;}
+   if(choice.source==='ارسال اطلاعات این دستگاه'){await apiCall('/api/data',{method:'PUT',headers:{Authorization:'Bearer '+token},body:JSON.stringify(local)});chosen=local;}
+  }else if(hasData(local)&&!hasData(remote)){await apiCall('/api/data',{method:'PUT',headers:{Authorization:'Bearer '+token},body:JSON.stringify(local)});chosen=local;}
+  if(chosen){db={...defaults,...chosen,profile:{...defaults.profile,...(chosen.profile||{})},timetable:chosen.timetable||[],exams:chosen.exams||[],grades:chosen.grades||[],reportGrades:chosen.reportGrades||[],tasks:chosen.tasks||[]};localStorage.setItem(KEY,JSON.stringify(db));}
+  else{await apiCall('/api/data',{method:'PUT',headers:{Authorization:'Bearer '+token},body:JSON.stringify(db)});}
+  $('authGate').hidden=true;renderAll();setCloudStatus('☁️ متصل و همگام');
+ };
  window.initCloudSync=async()=>{setCloudStatus('در حال بررسی اتصال…');try{let st=await apiCall('/api/status');if(cloudToken){try{await finishCloudLogin(cloudToken);return;}catch(e){localStorage.removeItem('school_mamd_cloud_token');cloudToken='';}}cloudGate(st.initialized?'login':'setup');}catch(e){$('authGate').hidden=true;setCloudStatus('آفلاین · ذخیره محلی');}};
  window.runStorageCheck=()=>{try{let raw=localStorage.getItem(KEY),d=JSON.parse(raw||'null');if(!d||!Array.isArray(d.exams)||!Array.isArray(d.tasks)||!Array.isArray(d.grades))throw Error();let k='__school_mamd_21_check__';localStorage.setItem(k,'ok');let ok=localStorage.getItem(k)==='ok';localStorage.removeItem(k);if(!ok)throw Error();toast('ذخیره محلی فعال است؛ داده‌ها پس از بارگذاری مجدد از حافظه خوانده می‌شوند.');}catch(e){toast('بررسی ذخیره‌سازی ناموفق بود؛ مجوز حافظه مرورگر را بررسی کن.');}};
 })();
