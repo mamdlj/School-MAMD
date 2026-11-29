@@ -355,7 +355,18 @@ function savePass(){db.profile.pass=$('passStatus').value;db.profile.passNote=$(
 function table(headers,rows){if(!rows.length)return '<div class="empty">هنوز موردی ثبت نشده است.</div>';return '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
 function renderTT(){let sorted=db.timetable.map((x,i)=>({...x,i})).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||(Number(a.period)||99)-(Number(b.period)||99)||String(a.time||'').localeCompare(String(b.time||'')));$('ttList').innerHTML=table(['روز','زنگ','درس',''],sorted.map(x=>'<tr><td>'+esc(x.day)+'</td><td>'+esc(x.period?['','اول','دوم','سوم'][x.period]:x.time||'—')+'</td><td>'+esc(x.subject)+'</td><td><button class="btn danger" onclick="del(\'timetable\','+x.i+')">حذف</button></td></tr>'));let weekday=new Intl.DateTimeFormat('fa-IR',{weekday:'long'}).format(new Date());let matches=db.timetable.filter(x=>x.day===weekday);$('todayLessons').innerHTML=matches.length?matches.sort((a,b)=>(Number(a.period)||99)-(Number(b.period)||99)).map(x=>'<p><b>'+(x.period?'زنگ '+['','اول','دوم','سوم'][x.period]:esc(x.time))+'</b> · '+esc(x.subject)+'</p>').join(''):'برای امروز برنامه‌ای ثبت نشده.'}
 function countdown(date){let a=new Date(todayISO()+'T00:00:00'),b=new Date(date+'T00:00:00');return Math.round((b-a)/86400000)}
-function renderExams(){let arr=db.exams.map((x,i)=>({...x,i})).sort((a,b)=>a.date.localeCompare(b.date));$('examList').innerHTML=table(['تاریخ','زمان','درس','نوع','زمان باقی‌مانده','محدوده',''],arr.map(x=>{let d=countdown(x.date),label=d<0?'گذشته':d===0?'امروز':`${fa(d)} روز`;return `<tr><td>${esc(dateWithParity(x.date))}</td><td>${esc(x.time||'—')}</td><td>${esc(x.subject)}</td><td>${esc(x.type)}</td><td class="${d>=0?'good':'bad'}">${label}</td><td>${esc(x.note||'—')}</td><td><button class="btn danger" onclick="del('exams',${x.i})">حذف</button></td></tr>`}));let next=arr.find(x=>countdown(x.date)>=0);$('nextExam').innerHTML=next?`<b>${esc(next.subject)}</b><p class="hint">${esc(dateWithParity(next.date))} · ${esc(next.type)}</p><h2 class="good">${countdown(next.date)===0?'امروز!':` ${fa(countdown(next.date))} روز مانده`}</h2>`:'امتحان آینده‌ای ثبت نشده.'}
+function renderExams(){
+ let arr=db.exams.map((x,i)=>({...x,i})).sort((a,b)=>a.date.localeCompare(b.date));
+ $('examList').innerHTML=table(['تاریخ','زمان','درس','نوع','زمان باقی‌مانده','محدوده',''],arr.map(x=>{
+  let d=countdown(x.date),label=d<0?'گذشته':d===0?'امروز':`${fa(d)} روز`;
+  return `<tr><td>${esc(dateWithParity(x.date))}</td><td>${esc(x.time||'—')}</td><td>${esc(x.subject)}</td><td>${esc(x.type)}</td><td class="${d>=0?'good':'bad'}">${label}</td><td>${esc(x.note||'—')}</td><td><button class="btn danger" onclick="del('exams',${x.i})">حذف</button></td></tr>`;
+ }));
+ let upcoming=arr.filter(x=>countdown(x.date)>=0);
+ let next=upcoming[0];
+ let nearest=next?`<div><b>${esc(next.subject)}</b><p class="hint">${esc(dateWithParity(next.date))} · ${esc(next.type)}${next.time?' · '+esc(next.time):''}</p><h2 class="good">${countdown(next.date)===0?'امروز!':fa(countdown(next.date))+' روز مانده'}</h2></div>`:'<div class="empty">امتحان آینده‌ای ثبت نشده.</div>';
+ let list=upcoming.length?`<h3>فهرست امتحان‌های آینده</h3><div>${upcoming.map(x=>`<div class="subject" style="margin-top:7px"><b>${esc(x.subject)}</b><small>${esc(dateWithParity(x.date))} · ${esc(x.type)}${x.time?' · '+esc(x.time):''}</small><small class="${countdown(x.date)===0?'good':'hint'}">${countdown(x.date)===0?'امروز':fa(countdown(x.date))+' روز مانده'}</small></div>`).join('')}</div>`:'';
+ $('nextExam').innerHTML=nearest+list;
+}
 function addReportGrade(){
  const month=$('rgMonth').value,subject=$('rgSubject').value.trim(),scoreText=$('rgScore').value,maxText=$('rgMaxScore').value;
  const score=Number(scoreText),maxScore=Number(maxText);
