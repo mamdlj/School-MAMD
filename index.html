@@ -413,13 +413,18 @@ function renderTasks(){
  renderWeeklyTaskEditor();
  let arr=db.tasks.map((x,i)=>({...x,i}));
  $('taskList').innerHTML=table(['وضعیت','روز','زنگ','عنوان','درس','مهلت','توضیحات',''],arr.map(x=>'<tr><td><button class="btn '+(x.done?'success':'soft')+'" onclick="toggleTask('+x.i+')">'+(x.done?'انجام شد':'باز')+'</button></td><td>'+esc(x.day||'—')+'</td><td>'+(x.period?'زنگ '+esc(['','اول','دوم','سوم'][Number(x.period)]||x.period):'—')+'</td><td>'+esc(x.title)+'</td><td>'+esc(x.subject||'—')+'</td><td>'+esc(x.due?dateWithParity(x.due):'—')+'</td><td>'+esc(x.note||'—')+'</td><td><button class="btn danger" onclick="del(\'tasks\','+x.i+')">حذف</button></td></tr>'));
- const open=arr.filter(x=>!x.done),today=todayISO(),todayName=new Intl.DateTimeFormat('fa-IR',{weekday:'long'}).format(new Date());
- const weekly=open.filter(x=>x.weekly&&x.day===todayName&&x.period).sort((a,b)=>Number(a.period)-Number(b.period));
- const individual=open.filter(x=>!x.weekly&&x.due&&x.due>=today).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);
- let home='';
- if(weekly.length)home+='<h3>📚 تکالیف امروز · '+esc(todayName)+'</h3>'+weekly.map(x=>'<p>◦ زنگ '+esc(['','اول','دوم','سوم'][Number(x.period)]||x.period)+': '+esc(x.title)+'</p>').join('');
- if(individual.length)home+='<h3>📝 تکالیف با مهلت امروز و روزهای آینده</h3>'+individual.map(x=>'<p>◦ '+esc(x.title)+(x.subject?' · '+esc(x.subject):'')+' · '+esc(dateWithParity(x.due))+'</p>').join('');
- $('homeTasks').innerHTML=home||'<div class="empty">برای امروز و روزهای آینده تکلیف بازی ثبت نشده است.</div>';
+ const open=arr.filter(x=>!x.done),today=todayISO();
+ const targetDate=new Date(today+'T00:00:00');
+ const tomorrowMode=new Date().getHours()>=12;
+ if(tomorrowMode)targetDate.setDate(targetDate.getDate()+1);
+ const targetISO=targetDate.getFullYear()+'-'+String(targetDate.getMonth()+1).padStart(2,'0')+'-'+String(targetDate.getDate()).padStart(2,'0');
+ const targetName=new Intl.DateTimeFormat('fa-IR',{weekday:'long'}).format(targetDate);
+ const weekly=open.filter(x=>x.weekly&&x.day===targetName&&x.period).sort((a,b)=>Number(a.period)-Number(b.period));
+ const individual=open.filter(x=>!x.weekly&&x.due===targetISO);
+ let home='<p class="hint">'+(tomorrowMode?'بعد از ساعت ۱۲ ظهر · برنامه و تکالیف فردا':'قبل از ساعت ۱۲ ظهر · برنامه و تکالیف امروز')+' · '+esc(targetName)+' · '+esc(dateWithParity(targetISO))+'</p>';
+ if(weekly.length)home+='<h3>📚 تکالیف '+(tomorrowMode?'فردا':'امروز')+' · '+esc(targetName)+'</h3>'+weekly.map(x=>'<p>◦ زنگ '+esc(['','اول','دوم','سوم'][Number(x.period)]||x.period)+': '+esc(x.title)+'</p>').join('');
+ if(individual.length)home+='<h3>📝 تکالیف تاریخ‌دار '+(tomorrowMode?'فردا':'امروز')+'</h3>'+individual.map(x=>'<p>◦ '+esc(x.title)+(x.subject?' · '+esc(x.subject):'')+'</p>').join('');
+ $('homeTasks').innerHTML=(weekly.length||individual.length)?home:home+'<div class="empty">برای '+(tomorrowMode?'فردا':'امروز')+' تکلیف بازی ثبت نشده است.</div>';
 }
 function renderCalendar(){let events=[...db.exams.map(x=>({date:x.date,title:'امتحان '+x.subject,kind:'امتحان'})),...db.tasks.filter(x=>!x.done&&x.due).map(x=>({date:x.due,title:'مهلت '+x.title,kind:'تکلیف'}))].sort((a,b)=>a.date.localeCompare(b.date));$('calendarList').innerHTML=events.length?table(['تاریخ','رویداد','نوع'],events.map(x=>`<tr><td>${esc(dateWithParity(x.date))}</td><td>${esc(x.title)}</td><td><span class="tag">${x.kind}</span></td></tr>`)):'رویدادی ثبت نشده.'}
 function renderHome(){let avg=db.grades.length?db.grades.reduce((s,x)=>s+normalizedGrade(x),0)/db.grades.length:null;$('avgAll').textContent=avg===null?'—':fa(avg);$('examTotal').textContent=fa(db.exams.filter(x=>countdown(x.date)>=0).length);$('taskOpen').textContent=fa(db.tasks.filter(x=>!x.done).length);$('gradeTotal').textContent=fa(db.grades.length);let names=[...new Set(db.grades.map(x=>x.subject))];$('subjectProgress').innerHTML=names.length?names.map(n=>{let a=db.grades.filter(x=>x.subject===n),v=a.reduce((s,x)=>s+Number(x.score),0)/a.length;return `<div class="subject"><b>${esc(n)}</b><small>میانگین ${fa(v)} از ۲۰</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,v*5))}%"></i></div></div>`}).join(''):'<div class="empty">برای دیدن پیشرفت، نمره ثبت کن.</div>';renderHomeReportChart()}
