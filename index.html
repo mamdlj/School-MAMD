@@ -637,7 +637,7 @@ function todayISO(){let d=new Date();return new Date(d.getTime()-d.getTimezoneOf
 function getMonthWeekInfo(date){
  const parts=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{day:'numeric'}).formatToParts(date);
  const day=Number(parts.find(x=>x.type==='day')?.value||1);
- const week=((Math.ceil(day/7)-1)%4)+1;
+ const week=Math.min(4,Math.ceil(day/7));
  return {week,parity:(week===1||week===3)?'فرد':'زوج'};
 }
 function dateWithParity(iso){
@@ -710,24 +710,39 @@ function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
 function renderWeeklyEditor(){
  const existing={};
- db.timetable.forEach((x,i)=>{if(!existing[x.day])existing[x.day]=[];existing[x.day].push({...x,_i:i});});
- $('weeklyEditor').innerHTML=days.map(day=>{
-  const items=(existing[day]||[]).sort((a,b)=>(Number(a.period)||999)-(Number(b.period)||999)||String(a.time||'').localeCompare(String(b.time||'')));
-  return '<div class="day-card"><h3>📅 '+day+'</h3>'+[1,2,3].map(p=>{
-   const x=items.find(y=>Number(y.period)===p)||items[p-1]||{};
-   return '<div class="lesson-slot"><b>زنگ '+['اول','دوم','سوم'][p-1]+'</b><input id="wk_'+days.indexOf(day)+'_'+p+'" data-day="'+day+'" data-period="'+p+'" value="'+esc(x.subject||'').replace(/"/g,'&quot;')+'" placeholder="نام درس"></div>';
-  }).join('')+'</div>';
+ db.timetable.forEach(x=>{existing[x.day+'_'+x.period+'_'+(x.parity||'all')]=x;});
+ $('weeklyEditor').innerHTML=days.map((day,di)=>{
+  const cells=[1,2,3].map(p=>{
+   if(day==='سه‌شنبه'&&p===2){
+    const even=existing[day+'_'+p+'_زوج']?.subject||'مطالعات';
+    const odd=existing[day+'_'+p+'_فرد']?.subject||'علوم';
+    return '<div class="lesson-slot" style="display:block"><b>زنگ دوم</b><div style="display:grid;gap:5px;margin-top:5px"><label>زوج <input id="wk_'+di+'_2_even" value="'+esc(even).replace(/"/g,'&quot;')+'" placeholder="درس هفته زوج"></label><label>فرد <input id="wk_'+di+'_2_odd" value="'+esc(odd).replace(/"/g,'&quot;')+'" placeholder="درس هفته فرد"></label></div></div>';
+   }
+   const x=existing[day+'_'+p+'_all']||{};
+   return '<div class="lesson-slot"><b>زنگ '+['اول','دوم','سوم'][p-1]+'</b><input id="wk_'+di+'_'+p+'" data-day="'+day+'" data-period="'+p+'" value="'+esc(x.subject||'').replace(/"/g,'&quot;')+'" placeholder="نام درس"></div>';
+  }).join('');
+  return '<div class="day-card"><h3>📅 '+day+'</h3>'+cells+'</div>';
  }).join('');
 }
 function saveWeekly(){
  const keep=db.timetable.filter(x=>!days.includes(x.day));
  days.forEach((day,di)=>[1,2,3].forEach(p=>{
-  const subject=$('wk_'+di+'_'+p).value.trim();
-  if(subject)keep.push({day,period:p,time:'زنگ '+['اول','دوم','سوم'][p-1],subject,teacher:'',room:''});
+  if(day==='سه‌شنبه'&&p===2){
+   [{parity:'زوج',id:'wk_'+di+'_2_even'},{parity:'فرد',id:'wk_'+di+'_2_odd'}].forEach(v=>{
+    const subject=$(v.id).value.trim();
+    if(subject)keep.push({day,period:p,time:'زنگ دوم',subject,parity:v.parity,teacher:'',room:''});
+   });
+  }else{
+   const subject=$('wk_'+di+'_'+p).value.trim();
+   if(subject)keep.push({day,period:p,time:'زنگ '+['','اول','دوم','سوم'][p],subject,teacher:'',room:''});
+  }
  }));
- db.timetable=keep;persist();renderWeeklyEditor();toast('برنامه هفتگی هر سه زنگ ذخیره شد.');
+ db.timetable=keep;persist();renderWeeklyEditor();toast('برنامه هفتگی ذخیره شد.');
 }
-function clearWeeklyInputs(){days.forEach((d,i)=>[1,2,3].forEach(p=>{const el=$('wk_'+i+'_'+p);if(el)el.value='';}));}
+function clearWeeklyInputs(){days.forEach((d,i)=>[1,2,3].forEach(p=>{
+ const ids=(d==='سه‌شنبه'&&p===2)?['wk_'+i+'_2_even','wk_'+i+'_2_odd']:['wk_'+i+'_'+p];
+ ids.forEach(id=>{const el=$(id);if(el)el.value='';});
+}));}
 function addTT(){toast('برای ثبت برنامه، سه زنگ هر روز را در جدول بالا وارد کن.');}
 function addExam(){let x={subject:$('exSubject').value.trim(),type:$('exType').value,date:$('exDate').value,time:$('exTime').value,note:$('exNote').value.trim()};if(!x.subject||!x.date)return toast('نام درس و تاریخ را وارد کن.');db.exams.push(x);['exSubject','exDate','exDateDisplay','exTime','exNote'].forEach(id=>$(id).value='');persist();toast('امتحان ثبت شد.')}
 function normalizedGrade(x){const max=Number(x.maxScore)||20;return Number(x.score)/max*20;}
@@ -771,7 +786,13 @@ function toggleTask(i){db.tasks[i].done=!db.tasks[i].done;persist()}
 function saveProfile(){db.profile={...db.profile,name:$('pName').value.trim(),cls:$('pClass').value,room:$('pRoom').value.trim(),year:$('pYear').value.trim()};persist();toast('پروفایل ذخیره شد.')}
 function savePass(){db.profile.pass=$('passStatus').value;db.profile.passNote=$('passNote').value;persist()}
 function table(headers,rows){if(!rows.length)return '<div class="empty">هنوز موردی ثبت نشده است.</div>';return '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
-function renderTT(){let sorted=db.timetable.map((x,i)=>({...x,i})).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||(Number(a.period)||99)-(Number(b.period)||99)||String(a.time||'').localeCompare(String(b.time||'')));$('ttList').innerHTML=table(['روز','زنگ','درس',''],sorted.map(x=>'<tr><td>'+esc(x.day)+'</td><td>'+esc(x.period?['','اول','دوم','سوم'][x.period]:x.time||'—')+'</td><td>'+esc(x.subject)+'</td><td><button class="btn danger" onclick="del(\'timetable\','+x.i+')">حذف</button></td></tr>'));let weekday=new Intl.DateTimeFormat('fa-IR',{weekday:'long'}).format(new Date());let matches=db.timetable.filter(x=>x.day===weekday);$('todayLessons').innerHTML=matches.length?matches.sort((a,b)=>(Number(a.period)||99)-(Number(b.period)||99)).map(x=>'<p><b>'+(x.period?'زنگ '+['','اول','دوم','سوم'][x.period]:esc(x.time))+'</b> · '+esc(x.subject)+'</p>').join(''):'برای امروز برنامه‌ای ثبت نشده.'}
+function renderTT(){
+ let sorted=db.timetable.map((x,i)=>({...x,i})).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||(Number(a.period)||99)-(Number(b.period)||99)||String(a.parity||'').localeCompare(String(b.parity||'')));
+ $('ttList').innerHTML=table(['روز','زنگ','درس','هفته',''],sorted.map(x=>'<tr><td>'+esc(x.day)+'</td><td>'+esc(x.period?['','اول','دوم','سوم'][x.period]:x.time||'—')+'</td><td>'+esc(x.subject)+'</td><td>'+esc(x.parity||'همه هفته‌ها')+'</td><td><button class="btn danger" onclick="del(\'timetable\','+x.i+')">حذف</button></td></tr>'));
+ let now=new Date(),weekday=new Intl.DateTimeFormat('fa-IR',{weekday:'long'}).format(now),parity=getMonthWeekInfo(now).parity;
+ let matches=db.timetable.filter(x=>x.day===weekday&&(!x.parity||x.parity===parity));
+ $('todayLessons').innerHTML=matches.length?matches.sort((a,b)=>(Number(a.period)||99)-(Number(b.period)||99)).map(x=>'<p><b>'+(x.period?'زنگ '+['','اول','دوم','سوم'][x.period]:esc(x.time))+'</b> · '+esc(x.subject)+'</p>').join(''):'برای امروز برنامه‌ای ثبت نشده.';
+}
 function countdown(date){let a=new Date(todayISO()+'T00:00:00'),b=new Date(date+'T00:00:00');return Math.round((b-a)/86400000)}
 function renderExams(){
  let arr=db.exams.map((x,i)=>({...x,i})).sort((a,b)=>a.date.localeCompare(b.date));
@@ -846,7 +867,24 @@ function renderTasks(){
 }
 function renderCalendar(){let events=[...db.exams.map(x=>({date:x.date,title:'امتحان '+x.subject,kind:'امتحان'})),...db.tasks.filter(x=>!x.done&&x.due).map(x=>({date:x.due,title:'مهلت '+x.title,kind:'تکلیف'}))].sort((a,b)=>a.date.localeCompare(b.date));$('calendarList').innerHTML=events.length?table(['تاریخ','رویداد','نوع'],events.map(x=>`<tr><td>${esc(dateWithParity(x.date))}</td><td>${esc(x.title)}</td><td><span class="tag">${x.kind}</span></td></tr>`)):'رویدادی ثبت نشده.'}
 function renderHome(){const classGrades=db.grades.map(x=>normalizedGrade(x)),reportGrades=(db.reportGrades||[]).map(x=>Number(x.score)/(Number(x.maxScore)||20)*20),allGrades=classGrades.concat(reportGrades);let avg=allGrades.length?allGrades.reduce((s,x)=>s+x,0)/allGrades.length:null;$('avgAll').textContent=avg===null?'—':fa(avg);$('examTotal').textContent=fa(db.exams.filter(x=>countdown(x.date)>=0).length);$('taskOpen').textContent=fa(db.tasks.filter(x=>!x.done).length);$('gradeTotal').textContent=fa(allGrades.length);let names=[...new Set(db.grades.map(x=>x.subject))];$('subjectProgress').innerHTML=names.length?names.map(n=>{let a=db.grades.filter(x=>x.subject===n),v=a.reduce((s,x)=>s+normalizedGrade(x),0)/a.length;return `<div class="subject"><b>${esc(n)}</b><small>میانگین ${fa(v)} از ۲۰</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,v*5))}%"></i></div></div>`}).join(''):'<div class="empty">برای دیدن پیشرفت، نمره ثبت کن.</div>';renderHomeReportChart()}
-function renderAll(){renderWeeklyEditor();let p=db.profile;$('headName').textContent=p.name||'دانش‌آموز';$('headClass').textContent='پایه '+p.cls+(p.room?' · '+p.room:'');$('headYear').textContent='سال تحصیلی '+p.year;renderTT();renderExams();renderGrades();renderReportGrades();renderTasks();renderCalendar();renderHome()}
+function seedOfficialTimetable(){
+ const rows=[
+ ['شنبه',1,'املا و انشا'],['شنبه',2,'ریاضی'],['شنبه',3,'فارسی'],
+ ['یکشنبه',1,'زبان'],['یکشنبه',2,'علوم'],['یکشنبه',3,'فناوری'],
+ ['دوشنبه',1,'ورزش'],['دوشنبه',2,'پیام آسمانی'],['دوشنبه',3,'عربی'],
+ ['سه‌شنبه',1,'هنر'],['سه‌شنبه',2,'مطالعات','زوج'],['سه‌شنبه',2,'علوم','فرد'],['سه‌شنبه',3,'قرآن'],
+ ['چهارشنبه',1,'تفکر'],['چهارشنبه',2,'ریاضی'],['چهارشنبه',3,'مطالعات']
+ ];
+ return rows.map(([day,period,subject,parity])=>({day,period,subject,parity:parity||'',time:'زنگ '+['','اول','دوم','سوم'][period],teacher:'',room:''}));
+}
+function renderAll(){
+ if(!db.officialTimetableInitialized){
+  if(!db.timetable.length)db.timetable=seedOfficialTimetable();
+  db.officialTimetableInitialized=true;
+  try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}
+  if(cloudToken)cloudQueue=cloudQueue.then(saveCloudNow).catch(console.error);
+ }
+ renderWeeklyEditor();let p=db.profile;$('headName').textContent=p.name||'دانش‌آموز';$('headClass').textContent='پایه '+p.cls+(p.room?' · '+p.room:'');$('headYear').textContent='سال تحصیلی '+p.year;renderTT();renderExams();renderGrades();renderReportGrades();renderTasks();renderCalendar();renderHome()}
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='School-MAMD-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.profile||!Array.isArray(x.grades)||!Array.isArray(x.exams))throw Error();db={...defaults,...x};persist();toast('نسخه پشتیبان بازیابی شد.')}catch{toast('فایل پشتیبان معتبر نیست.')}};r.readAsText(f);e.target.value=''}
 function clearAll(){toast('برای پاک‌کردن اطلاعات، پنجره تأیید را باز کن.')}
