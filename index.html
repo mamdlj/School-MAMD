@@ -522,6 +522,83 @@ header::before{opacity:.55}
 @media(max-width:600px){.subjects>.subject{padding-inline-end:54px}}
 
 @media(max-width:600px){#home .row{grid-template-columns:1fr}}
+
+/* ===================== Graphic layer 3 (decoration only) ===================== */
+/* Page-specific icon chips on panel headings */
+#exams .panel h2::before{content:"📝"}
+#grades .panel h2::before{content:"📊"}
+#reportGrades .panel h2::before{content:"📑"}
+#tasks .panel h2::before{content:"✅"}
+#calendar .panel h2::before{content:"📅"}
+#settings .panel h2::before{content:"⚙️"}
+#timetable .panel h2::before{content:"📚"}
+#exams .panel h2::before,#grades .panel h2::before,#reportGrades .panel h2::before,#tasks .panel h2::before,#calendar .panel h2::before,#settings .panel h2::before,#timetable .panel h2::before{font-size:16px;box-shadow:0 10px 22px -10px #6558e8cc,inset 0 1px 0 #ffffff55}
+#home .panel h2::before{content:"✦"}
+#home .panel:nth-of-type(n) h2::before{font-size:14px}
+
+/* Home report chart: colourful glossy bars */
+#homeReportChart{padding-top:30px}
+#homeReportChart .report-bar{position:relative}
+#homeReportChart .report-bar>b{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800;color:#fff;background:var(--bk,#6558e8);box-shadow:0 8px 16px -8px var(--bk,#6558e8)}
+#homeReportChart .report-bar-fill{background:linear-gradient(180deg,var(--bk2,#a78bfa),var(--bk,#6558e8))!important;border-radius:14px 14px 6px 6px;box-shadow:0 14px 26px -12px var(--bk,#6558e8),inset 0 2px 0 #ffffff66}
+#homeReportChart .report-bar:nth-child(6n+1){--bk:#6558e8;--bk2:#a78bfa}
+#homeReportChart .report-bar:nth-child(6n+2){--bk:#f59e0b;--bk2:#fcd34d}
+#homeReportChart .report-bar:nth-child(6n+3){--bk:#ef5b6b;--bk2:#fda4af}
+#homeReportChart .report-bar:nth-child(6n+4){--bk:#10b981;--bk2:#6ee7b7}
+#homeReportChart .report-bar:nth-child(6n+5){--bk:#0ea5e9;--bk2:#7dd3fc}
+#homeReportChart .report-bar:nth-child(6n+6){--bk:#ec4899;--bk2:#f9a8d4}
+#homeReportChart .report-bar small{font-weight:700;color:var(--muted)}
+#homeReportChart .report-bar:hover .report-bar-fill{filter:brightness(1.08) saturate(1.1)}
+
+/* Next-exam hero */
+#nextExam>div:first-child{
+ position:relative;overflow:hidden;text-align:center;padding:20px 14px;border-radius:20px;color:#fff;margin-bottom:14px;
+ background:
+  radial-gradient(circle at 100% 0,#ffffff30,transparent 55%),
+  linear-gradient(135deg,#4b3fd1,#a855f7 70%,#ec4899);
+ box-shadow:0 18px 38px -18px #6558e8cc;
+}
+#nextExam>div:first-child::after{content:"📝";position:absolute;left:12px;bottom:-8px;font-size:64px;opacity:.16;transform:rotate(-12deg)}
+#nextExam>div:first-child>b{display:block;font-size:20px;font-weight:800}
+#nextExam>div:first-child .hint{color:#ffffffd0}
+#nextExam>div:first-child h2.good{display:inline-block;margin:6px 0 0;padding:6px 18px;border-radius:999px;background:#fff;color:#4b3fd1;font-size:15px;font-weight:800;box-shadow:0 10px 22px -10px #0007}
+#nextExam h3{display:flex;align-items:center;gap:8px;font-size:13px}
+#nextExam h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px #6558e822}
+
+/* "good"/"bad" values as pills inside tables */
+td .good,td .bad{display:inline-block;padding:3px 11px;border-radius:999px;font-size:11.5px}
+td .good{background:#dff7ee;color:#0a7d5b}td .bad{background:#ffe8ea;color:#c63842}
+[data-theme=dark] td .good{background:#173a31;color:#5fe0b4}[data-theme=dark] td .bad{background:#3a1f2a;color:#ff8b92}
+
+/* Tables: gradient header + compact action buttons */
+th{background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 14%,var(--card)),color-mix(in srgb,var(--primary) 6%,var(--card)));color:var(--primary)}
+td .btn{padding:6px 12px;font-size:11.5px;border-radius:10px}
+tbody tr td:first-child{font-weight:600}
+tbody tr:hover{background:color-mix(in srgb,var(--primary) 7%,transparent)}
+td .btn.soft[onclick^="toggleTask"]{background:linear-gradient(135deg,#fff4de,#ffe9bd);color:#a86400;border-radius:999px}
+[data-theme=dark] td .btn.soft[onclick^="toggleTask"]{background:#3b2f14;color:#f4bb62}
+
+/* Hover lift for list cards */
+.subjects>.subject,.day-card{transition:transform .3s var(--ease),box-shadow .3s}
+.subjects>.subject:hover{transform:translateY(-3px) scale(1.01)}
+
+/* Section divider under header (soft wave) */
+.wrap::before{content:"";display:block;height:0}
+header{margin-bottom:0}
+
+/* Floating decorative blobs behind content */
+.wrap{position:relative}
+.wrap::after{content:"";position:fixed;z-index:-1;width:420px;height:420px;border-radius:50%;right:-160px;bottom:-140px;pointer-events:none;
+ background:radial-gradient(circle,#ec489924,transparent 68%)}
+
+/* Today / tasks lines get tinted rows */
+#homeTasks .hint{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--primary);font-weight:600;margin-bottom:8px;line-height:1.8}
+
+@media(max-width:600px){
+ #nextExam>div:first-child{padding:16px 10px}
+ #homeReportChart .report-bar>b{font-size:10px;padding:2px 8px}
+}
+@media print{#nextExam>div:first-child{background:#fff!important;color:#000!important}}
 </style></head>
 <body>
 <div class="auth-gate" id="authGate" hidden>
