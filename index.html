@@ -311,7 +311,7 @@ function saveWeekly(){
 }
 function clearWeeklyInputs(){days.forEach((d,i)=>[1,2,3].forEach(p=>{const el=$('wk_'+i+'_'+p);if(el)el.value='';}));}
 function addTT(){toast('برای ثبت برنامه، سه زنگ هر روز را در جدول بالا وارد کن.');}
-function addExam(){let x={subject:$('exSubject').value.trim(),type:$('exType').value,date:$('exDate').value,time:$('exTime').value,note:$('exNote').value.trim()};if(!x.subject||!x.date)return toast('نام درس و تاریخ را وارد کن.');db.exams.push(x);['exSubject','exDate','exTime','exNote'].forEach(id=>$(id).value='');persist();toast('امتحان ثبت شد.')}
+function addExam(){let x={subject:$('exSubject').value.trim(),type:$('exType').value,date:$('exDate').value,time:$('exTime').value,note:$('exNote').value.trim()};if(!x.subject||!x.date)return toast('نام درس و تاریخ را وارد کن.');db.exams.push(x);['exSubject','exDate','exDateDisplay','exTime','exNote'].forEach(id=>$(id).value='');persist();toast('امتحان ثبت شد.')}
 function normalizedGrade(x){const max=Number(x.maxScore)||20;return Number(x.score)/max*20;}
 function editGrade(i){
  const x=db.grades[i];if(!x)return;
@@ -347,7 +347,7 @@ function saveWeeklyTasks(){
  db.tasks=other;persist();renderWeeklyTaskEditor();toast('تکالیف سه زنگِ هفته ذخیره شد.');
 }
 function clearWeeklyTaskInputs(){days.forEach((d,i)=>[1,2,3].forEach(p=>{const el=$('wt_'+i+'_'+p);if(el)el.value='';}));}
-function addTask(){let x={title:$('taskTitle').value.trim(),subject:$('taskSubject').value.trim(),due:$('taskDue').value,note:$('taskNote').value.trim(),done:false};if(!x.title)return toast('عنوان تکلیف را بنویس.');db.tasks.push(x);['taskTitle','taskSubject','taskDue','taskNote'].forEach(id=>$(id).value='');persist();toast('تکلیف ثبت شد.')}
+function addTask(){let x={title:$('taskTitle').value.trim(),subject:$('taskSubject').value.trim(),due:$('taskDue').value,note:$('taskNote').value.trim(),done:false};if(!x.title)return toast('عنوان تکلیف را بنویس.');db.tasks.push(x);['taskTitle','taskSubject','taskDue','taskDueDisplay','taskNote'].forEach(id=>$(id).value='');persist();toast('تکلیف ثبت شد.')}
 function del(type,i){if(!confirm('این مورد حذف شود؟'))return;db[type].splice(i,1);persist()}
 function toggleTask(i){db.tasks[i].done=!db.tasks[i].done;persist()}
 function saveProfile(){db.profile={...db.profile,name:$('pName').value.trim(),cls:$('pClass').value,room:$('pRoom').value.trim(),year:$('pYear').value.trim()};persist();toast('پروفایل ذخیره شد.')}
