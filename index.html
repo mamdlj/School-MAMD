@@ -368,12 +368,12 @@ function renderExams(){
  $('nextExam').innerHTML=nearest+list;
 }
 const reportBaseSubjects=['قرآن','پیام‌های آسمان','فارسی','نگارش','عربی','زبان انگلیسی','ریاضی','علوم تجربی','مطالعات اجتماعی','فرهنگ و هنر','کار و فناوری','تفکر و سبک زندگی','تربیت بدنی','انضباط'];
-function refreshReportSubjectOptions(){
+function refreshReportSubjectOptions(selected=''){
  const select=$('rgSubject'),counts={};
  (db.reportGrades||[]).forEach(x=>{let n=String(x.subject||'').trim();if(n)counts[n]=(counts[n]||0)+1;});
  const all=[...new Set(reportBaseSubjects.concat(Object.keys(counts)))];
  all.sort((a,b)=>(counts[b]||0)-(counts[a]||0)||reportBaseSubjects.indexOf(a)-reportBaseSubjects.indexOf(b));
- const current=select.value;
+ const current=selected||select.value;
  select.innerHTML='<option value="">انتخاب درس</option>'+all.map(n=>'<option>'+esc(n)+'</option>').join('')+'<option value="__other__">＋ افزودن درس جدید</option>';
  if(all.includes(current))select.value=current;
  toggleOtherReportSubject();
@@ -389,7 +389,7 @@ function addReportGrade(){
  const month=$('rgMonth').value,subject=($('rgSubject').value==='__other__'?$('rgOtherSubject').value:$('rgSubject').value).trim(),scoreText=$('rgScore').value,maxText=$('rgMaxScore').value;
  const score=Number(scoreText),maxScore=Number(maxText);
  if(!subject||scoreText===''||maxText===''||!Number.isFinite(score)||!Number.isFinite(maxScore)||maxScore<=0||score<0||score>maxScore)return toast('نام درس و نمره معتبر را وارد کن؛ نمره نباید از نمره کل بیشتر باشد.');
- db.reportGrades.push({month,subject,score,maxScore});$('rgOtherSubject').value='';$('rgScore').value='';$('rgMaxScore').value='20';refreshReportSubjectOptions();persist();renderHomeReportChart();toast('نمره کارنامه ماهانه ثبت شد.');
+ db.reportGrades.push({month,subject,score,maxScore});$('rgOtherSubject').value='';$('rgScore').value='';$('rgMaxScore').value='20';refreshReportSubjectOptions(subject);persist();renderHomeReportChart();toast('نمره کارنامه ماهانه ثبت شد.');
 }
 function editReportGrade(i){
  const x=db.reportGrades[i];if(!x)return;
