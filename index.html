@@ -869,18 +869,28 @@ function renderCalendar(){let events=[...db.exams.map(x=>({date:x.date,title:'ا
 function renderHome(){const classGrades=db.grades.map(x=>normalizedGrade(x)),reportGrades=(db.reportGrades||[]).map(x=>Number(x.score)/(Number(x.maxScore)||20)*20),allGrades=classGrades.concat(reportGrades);let avg=allGrades.length?allGrades.reduce((s,x)=>s+x,0)/allGrades.length:null;$('avgAll').textContent=avg===null?'—':fa(avg);$('examTotal').textContent=fa(db.exams.filter(x=>countdown(x.date)>=0).length);$('taskOpen').textContent=fa(db.tasks.filter(x=>!x.done).length);$('gradeTotal').textContent=fa(allGrades.length);let names=[...new Set(db.grades.map(x=>x.subject))];$('subjectProgress').innerHTML=names.length?names.map(n=>{let a=db.grades.filter(x=>x.subject===n),v=a.reduce((s,x)=>s+normalizedGrade(x),0)/a.length;return `<div class="subject"><b>${esc(n)}</b><small>میانگین ${fa(v)} از ۲۰</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,v*5))}%"></i></div></div>`}).join(''):'<div class="empty">برای دیدن پیشرفت، نمره ثبت کن.</div>';renderHomeReportChart()}
 function seedOfficialTimetable(){
  const rows=[
- ['شنبه',1,'املا و انشا'],['شنبه',2,'ریاضی'],['شنبه',3,'فارسی'],
+ ['شنبه',1,'املا و انشا'],['شنبه',2,'هنر'],['شنبه',3,'فارسی'],
  ['یکشنبه',1,'زبان'],['یکشنبه',2,'علوم'],['یکشنبه',3,'فناوری'],
  ['دوشنبه',1,'ورزش'],['دوشنبه',2,'پیام آسمانی'],['دوشنبه',3,'عربی'],
- ['سه‌شنبه',1,'هنر'],['سه‌شنبه',2,'مطالعات','زوج'],['سه‌شنبه',2,'علوم','فرد'],['سه‌شنبه',3,'قرآن'],
+ ['سه‌شنبه',1,'ریاضی'],['سه‌شنبه',2,'مطالعات','زوج'],['سه‌شنبه',2,'علوم','فرد'],['سه‌شنبه',3,'قرآن'],
  ['چهارشنبه',1,'تفکر'],['چهارشنبه',2,'ریاضی'],['چهارشنبه',3,'مطالعات']
  ];
  return rows.map(([day,period,subject,parity])=>({day,period,subject,parity:parity||'',time:'زنگ '+['','اول','دوم','سوم'][period],teacher:'',room:''}));
 }
 function renderAll(){
+ let timetableChanged=false;
  if(!db.officialTimetableInitialized){
   if(!db.timetable.length)db.timetable=seedOfficialTimetable();
-  db.officialTimetableInitialized=true;
+  db.officialTimetableInitialized=true;timetableChanged=true;
+ }
+ if(!db.officialTimetableSwapUpdated){
+  db.timetable.forEach(x=>{
+   if(x.day==='شنبه'&&Number(x.period)===2&&x.subject==='ریاضی'&&!x.parity){x.subject='هنر';timetableChanged=true;}
+   else if(x.day==='سه‌شنبه'&&Number(x.period)===1&&x.subject==='هنر'&&!x.parity){x.subject='ریاضی';timetableChanged=true;}
+  });
+  db.officialTimetableSwapUpdated=true;timetableChanged=true;
+ }
+ if(timetableChanged){
   try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}
   if(cloudToken)cloudQueue=cloudQueue.then(saveCloudNow).catch(console.error);
  }
