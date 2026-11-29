@@ -634,14 +634,18 @@ function cloudLogout(){localStorage.removeItem('school_mamd_cloud_token');cloudT
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
 function todayISO(){let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function getMonthWeekInfo(date){
+ const parts=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{day:'numeric'}).formatToParts(date);
+ const day=Number(parts.find(x=>x.type==='day')?.value||1);
+ const week=((Math.ceil(day/7)-1)%4)+1;
+ return {week,parity:(week===1||week===3)?'فرد':'زوج'};
+}
 function dateWithParity(iso){
  if(!iso)return '—';
  const d=new Date(iso+'T12:00:00');
- const parts=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'2-digit',year:'numeric'}).formatToParts(d);
- const dayText=parts.find(x=>x.type==='day')?.value||'';
- const day=Number(dayText.replace(/[۰-۹]/g,ch=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(ch)).replace(/[٠-٩]/g,ch=>'٠١٢٣٤٥٦٧٨٩'.indexOf(ch)));
  const dateText=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'short'}).format(d);
- return dateText+' · '+(day%2===0?'زوج':'فرد');
+ const info=getMonthWeekInfo(d);
+ return dateText+' · هفته '+['','اول','دوم','سوم','چهارم'][info.week]+' · '+info.parity;
 }
 
 const persianMonthNames=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
@@ -849,7 +853,7 @@ function clearAll(){toast('برای پاک‌کردن اطلاعات، پنجر�
 async function enableNotifications(){if(!('Notification'in window))return toast('مرورگر از اعلان پشتیبانی نمی‌کند.');let p=await Notification.requestPermission();toast(p==='granted'?'اعلان مرورگر فعال شد.':'اجازه اعلان داده نشد.');if(p==='granted')new Notification('School MAMD',{body:'اعلان‌ها فعال شدند.'})}
 function applyTheme(){document.documentElement.dataset.theme=db.theme;$('themeBtn').textContent=db.theme==='dark'?'☀️ حالت روشن':'🌙 حالت شب'}
 $('themeBtn').onclick=()=>{db.theme=db.theme==='dark'?'light':'dark';applyTheme();localStorage.setItem(KEY,JSON.stringify(db))};
-$('todayLabel').textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'full'}).format(new Date())+' · '+(Number(new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric'}).format(new Date()).replace(/[۰-۹]/g,ch=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(ch)))%2===0?'زوج':'فرد');
+const today=new Date(),todayWeek=getMonthWeekInfo(today);$('todayLabel').textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'full'}).format(today)+' · هفته '+['','اول','دوم','سوم','چهارم'][todayWeek.week]+' · '+todayWeek.parity;
 $('pName').value=db.profile.name;$('pClass').value=db.profile.cls;$('pRoom').value=db.profile.room;$('pYear').value=db.profile.year;$('passStatus').value=db.profile.pass;$('passNote').value=db.profile.passNote;
 applyTheme();renderAll();initCloudSync();
 let deferredInstallPrompt=null;
