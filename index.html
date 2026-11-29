@@ -459,7 +459,7 @@ const days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهار
 const API_BASE="https://school-mamd-api.hesabi-school-portal.workers.dev";
 let cloudToken=localStorage.getItem('school_mamd_cloud_token')||'';
 let cloudQueue=Promise.resolve();
-function setCloudStatus(message){const el=$('cloudStatus');if(el)el.textContent=message;}
+function setCloudStatus(message){const el=$('cloudStatus');if(el){el.textContent=message;el.dataset.state=/آفلاین|بدون اتصال|خطا|ورود لازم/.test(message)?'offline':'online';}}
 function cloudGate(mode,message=''){
  $('authGate').hidden=false;$('setupPanel').hidden=mode!=='setup';$('loginPanel').hidden=mode!=='login';
  $('authHelp').textContent=mode==='setup'?'برای ساخت حساب، کد یک‌بارمصرف و رمز دلخواهت را وارد کن.':'برای دریافت اطلاعاتت از فضای ابری وارد شو.';
@@ -634,7 +634,7 @@ function saveWeeklyTasks(){
 }
 function clearWeeklyTaskInputs(){days.forEach((d,i)=>[1,2,3].forEach(p=>{const el=$('wt_'+i+'_'+p);if(el)el.value='';}));}
 function addTask(){let x={title:$('taskTitle').value.trim(),subject:$('taskSubject').value.trim(),due:$('taskDue').value,note:$('taskNote').value.trim(),done:false};if(!x.title)return toast('عنوان تکلیف را بنویس.');db.tasks.push(x);['taskTitle','taskSubject','taskDue','taskDueDisplay','taskNote'].forEach(id=>$(id).value='');persist();toast('تکلیف ثبت شد.')}
-function del(type,i){if(!confirm('این مورد حذف شود؟'))return;db[type].splice(i,1);persist()}
+function del(type,i){toast('برای حذف، پنجره تأیید را باز کن.')}
 function toggleTask(i){db.tasks[i].done=!db.tasks[i].done;persist()}
 function saveProfile(){db.profile={...db.profile,name:$('pName').value.trim(),cls:$('pClass').value,room:$('pRoom').value.trim(),year:$('pYear').value.trim()};persist();toast('پروفایل ذخیره شد.')}
 function savePass(){db.profile.pass=$('passStatus').value;db.profile.passNote=$('passNote').value;persist()}
@@ -717,7 +717,7 @@ function renderHome(){const classGrades=db.grades.map(x=>normalizedGrade(x)),rep
 function renderAll(){renderWeeklyEditor();let p=db.profile;$('headName').textContent=p.name||'دانش‌آموز';$('headClass').textContent='پایه '+p.cls+(p.room?' · '+p.room:'');$('headYear').textContent='سال تحصیلی '+p.year;renderTT();renderExams();renderGrades();renderReportGrades();renderTasks();renderCalendar();renderHome()}
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='School-MAMD-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.profile||!Array.isArray(x.grades)||!Array.isArray(x.exams))throw Error();db={...defaults,...x};persist();toast('نسخه پشتیبان بازیابی شد.')}catch{toast('فایل پشتیبان معتبر نیست.')}};r.readAsText(f);e.target.value=''}
-function clearAll(){if(confirm('همه اطلاعات ذخیره‌شده در این مرورگر پاک شود؟')){localStorage.removeItem(KEY);location.reload()}}
+function clearAll(){toast('برای پاک‌کردن اطلاعات، پنجره تأیید را باز کن.')}
 async function enableNotifications(){if(!('Notification'in window))return toast('مرورگر از اعلان پشتیبانی نمی‌کند.');let p=await Notification.requestPermission();toast(p==='granted'?'اعلان مرورگر فعال شد.':'اجازه اعلان داده نشد.');if(p==='granted')new Notification('School MAMD',{body:'اعلان‌ها فعال شدند.'})}
 function applyTheme(){document.documentElement.dataset.theme=db.theme;$('themeBtn').textContent=db.theme==='dark'?'☀️ حالت روشن':'🌙 حالت شب'}
 $('themeBtn').onclick=()=>{db.theme=db.theme==='dark'?'light':'dark';applyTheme();localStorage.setItem(KEY,JSON.stringify(db))};
@@ -861,6 +861,7 @@ if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('l
 #actionDialog{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:16px;background:#0d112299;backdrop-filter:blur(6px)}
 #actionDialog.open{display:flex}.action-sheet{width:min(520px,100%);max-height:92vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:24px;padding:21px;box-shadow:0 30px 90px -20px #000b}
 .action-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action-fields .full{grid-column:1/-1}.action-sheet h3{margin:0 0 16px;font-size:17px}.action-buttons{display:flex;gap:9px;margin-top:12px}.action-buttons .btn{flex:1;min-height:44px}
+#cloudStatus[data-state=offline]::before{background:#f0b24c;box-shadow:0 0 0 3px #f0b24c33}#cloudStatus[data-state=online]::before{background:#7CF2C0;box-shadow:0 0 0 3px #7cf2c033}
 @media(max-width:600px){#actionDialog{align-items:flex-end;padding:0}.action-sheet{width:100%;border-radius:24px 24px 0 0;padding:20px 17px calc(18px + env(safe-area-inset-bottom))}}
 @media(max-width:370px){.action-fields{grid-template-columns:1fr}}
 </style><script>
