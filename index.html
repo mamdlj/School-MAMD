@@ -371,6 +371,29 @@ footer{padding:26px 0 34px;font-size:11.5px;opacity:.85}
 @media(max-width:600px){.countdown-card{padding:16px;border-radius:20px}.countdown-card h2{font-size:17px}.cd-boxes{gap:8px}.cd-box b{font-size:25px}.cd-box small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.cd-sec b{animation:none}}
 @media print{.countdown-card{display:none}}
+
+/* ---------- Edit panel (modal) ---------- */
+#editPanel{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:16px;background:#0d112299;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#editPanel.open{display:flex}
+.edit-sheet{width:min(460px,100%);max-height:92vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 30px 90px -20px #000b;animation:editIn .35s var(--ease) both}
+@keyframes editIn{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+.edit-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.edit-head h3{margin:0;font-size:17px;font-weight:800;display:flex;align-items:center;gap:9px}
+.edit-head h3::before{content:"";width:5px;height:18px;border-radius:6px;background:linear-gradient(180deg,var(--primary),var(--primary2))}
+.edit-close{border:0;width:36px;height:36px;border-radius:50%;background:var(--bg);color:var(--muted);font-size:16px;line-height:1;transition:.2s}
+.edit-close:hover{background:var(--red);color:#fff}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.edit-grid .full{grid-column:1/-1}
+.edit-error{min-height:20px;margin:10px 0 0;color:var(--red);font-size:12px;font-weight:600}
+.edit-actions{display:flex;gap:10px;margin-top:6px}
+.edit-actions .btn{flex:1;min-height:44px}
+@media(max-width:600px){
+ #editPanel{align-items:flex-end;padding:0}
+ .edit-sheet{width:100%;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:sheetIn .38s var(--ease) both}
+ @keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
+ .edit-grid{grid-template-columns:1fr 1fr}
+}
+@media print{#editPanel{display:none!important}}
 </style></head>
 <body>
 <div class="auth-gate" id="authGate" hidden>
@@ -751,4 +774,87 @@ if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('l
  tick();setInterval(tick,1000);
  document.addEventListener('visibilitychange',tick);
 })();
-</script></body></html>
+</script><script>
+/* Edit panel: replaces the sequential prompt() dialogs of the two "ویرایش" buttons */
+(function(){
+ const $$=id=>document.getElementById(id);
+ const MONTHS=['مهر','آبان','آذر','دی','بهمن','اسفند','فروردین','اردیبهشت','خرداد'];
+ const TYPES=['مستمر','ماهانه','کلاسی','نوبت اول','نوبت دوم','پایانی'];
+ const toEn=v=>String(v).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace('٫','.').replace('،','.').replace(',','.').trim();
+ let onSave=null,lastFocus=null;
+ function ensure(){
+  let m=$$('editPanel');
+  if(m)return m;
+  m=document.createElement('div');m.id='editPanel';
+  m.addEventListener('mousedown',e=>{if(e.target===m)close()});
+  document.body.appendChild(m);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open'))close()});
+  return m;
+ }
+ function close(){const m=$$('editPanel');if(m)m.classList.remove('open');onSave=null;document.body.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+ function field(f){
+  const full=f.full?' full':'';
+  if(f.type==='select'){
+   const opts=f.options.includes(f.value)?f.options:[f.value,...f.options];
+   return '<div class="'+full.trim()+'"><label for="ep_'+f.key+'">'+f.label+'</label><select id="ep_'+f.key+'">'+opts.map(o=>'<option'+(o===f.value?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></div>';
+  }
+  const attrs=f.type==='number'?' inputmode="decimal" autocomplete="off"':' autocomplete="off"'+(f.list?' list="ep_list_'+f.key+'"':'');
+  const dl=f.list?'<datalist id="ep_list_'+f.key+'">'+f.list.map(o=>'<option value="'+esc(o)+'">').join('')+'</datalist>':'';
+  return '<div class="'+full.trim()+'"><label for="ep_'+f.key+'">'+f.label+'</label><input id="ep_'+f.key+'" type="text"'+attrs+' value="'+esc(f.value)+'">'+dl+'</div>';
+ }
+ function open(cfg){
+  const m=ensure();lastFocus=document.activeElement;onSave=cfg.save;
+  m.innerHTML='<div class="edit-sheet" role="dialog" aria-modal="true" aria-label="'+esc(cfg.title)+'"><div class="edit-head"><h3>'+esc(cfg.title)+'</h3><button type="button" class="edit-close" aria-label="بستن" id="epClose">✕</button></div><div class="edit-grid">'+cfg.fields.map(field).join('')+'</div><p class="edit-error" id="epError"></p><div class="edit-actions"><button type="button" class="btn primary" id="epSave">💾 ذخیره تغییرات</button><button type="button" class="btn soft" id="epCancel">انصراف</button></div></div>';
+  $$('epClose').onclick=$$('epCancel').onclick=close;
+  const submit=()=>{
+   const vals={};cfg.fields.forEach(f=>{vals[f.key]=$$('ep_'+f.key).value});
+   const err=cfg.save(vals);
+   if(err){$$('epError').textContent=err;return}
+   close();
+  };
+  $$('epSave').onclick=submit;
+  m.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}}));
+  m.classList.add('open');document.body.style.overflow='hidden';
+  setTimeout(()=>{const f=$$('ep_'+cfg.fields[0].key);if(f&&f.tagName==='INPUT'){f.focus();f.select()}else{const n=$$('ep_'+(cfg.focus||cfg.fields[1].key));if(n){n.focus();n.select&&n.select()}}},60);
+ }
+ function scoreCheck(scoreText,maxText){
+  const score=Number(toEn(scoreText)),maxScore=Number(toEn(maxText));
+  if(!Number.isFinite(score)||!Number.isFinite(maxScore)||toEn(scoreText)===''||toEn(maxText)==='')return {err:'نمره و نمره کل را درست وارد کن.'};
+  if(maxScore<=0)return {err:'نمره کل باید بیشتر از صفر باشد.'};
+  if(score<0||score>maxScore)return {err:'نمره کسب‌شده نمی‌تواند از صفر کمتر یا از نمره کل بیشتر باشد.'};
+  return {score,maxScore};
+ }
+ window.editGrade=function(i){
+  const x=db.grades[i];if(!x)return;
+  open({title:'ویرایش نمره',focus:'subject',fields:[
+   {key:'month',label:'ماه',type:'select',options:MONTHS,value:x.month},
+   {key:'type',label:'نوع نمره',type:'select',options:TYPES,value:x.type||'مستمر'},
+   {key:'subject',label:'نام درس',type:'text',value:x.subject,full:true},
+   {key:'score',label:'نمره کسب‌شده',type:'number',value:String(x.score)},
+   {key:'max',label:'نمره کل',type:'number',value:String(Number(x.maxScore)||20)}
+  ],save:v=>{
+   if(!v.subject.trim())return 'نام درس را وارد کن.';
+   const r=scoreCheck(v.score,v.max);if(r.err)return r.err;
+   db.grades[i]={...x,month:v.month,subject:v.subject.trim(),type:v.type||'مستمر',score:r.score,maxScore:r.maxScore};
+   persist();toast('نمره ویرایش شد.');
+  }});
+ };
+ window.editReportGrade=function(i){
+  const x=db.reportGrades[i];if(!x)return;
+  const subs=[...document.querySelectorAll('#rgSubject option')].map(o=>o.textContent.trim()).filter((t,k)=>t&&o_ok(document.querySelectorAll('#rgSubject option')[k]));
+  function o_ok(o){return o&&o.value&&o.value!=='__other__'}
+  open({title:'ویرایش نمره کارنامه',focus:'subject',fields:[
+   {key:'month',label:'ماه کارنامه',type:'select',options:MONTHS,value:x.month,full:true},
+   {key:'subject',label:'نام درس',type:'text',value:x.subject,full:true,list:subs},
+   {key:'score',label:'نمره کارنامه',type:'number',value:String(x.score)},
+   {key:'max',label:'نمره کل',type:'number',value:String(Number(x.maxScore)||20)}
+  ],save:v=>{
+   if(!v.subject.trim())return 'نام درس را وارد کن.';
+   const r=scoreCheck(v.score,v.max);if(r.err)return r.err;
+   db.reportGrades[i]={...x,month:v.month,subject:v.subject.trim(),score:r.score,maxScore:r.maxScore};
+   persist();toast('نمره کارنامه ویرایش شد.');
+  }});
+ };
+})();
+</script>
+</body></html>
