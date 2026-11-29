@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6558e8"><meta name="description" content="دستیار هوشمند برنامه‌ریزی و پیگیری درس‌ها">
-<link rel="manifest" href="./manifest.webmanifest"><title>School MAMD | نسخه ۲</title>
+<link rel="manifest" href="./manifest.webmanifest"><title>School MAMD | نسخه ۲.۱</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
 :root{--bg:#f4f6fc;--card:#fff;--text:#172033;--muted:#778198;--line:#e7eaf2;--primary:#6558e8;--soft:#efedff;--green:#159b72;--red:#df555d;--orange:#d88a24;--shadow:0 10px 32px #202b4b0c}
@@ -412,7 +412,7 @@ footer{padding:26px 0 34px;font-size:11.5px;opacity:.85}
   <p class="auth-error" id="authError"></p>
  </div>
 </div>
-<header><div class="top"><div><h1>School MAMD <span style="font-size:12px;opacity:.8">نسخه ۲</span></h1><p>همراه هوشمند درس، امتحان و پیشرفت تحصیلی</p></div><div class="header-actions"><span class="pill" id="todayLabel"></span><span class="pill" id="cloudStatus">اتصال ابری…</span><button class="btn soft" id="installBtn" type="button">⬇️ نصب / دانلود برنامه</button><button class="btn soft" id="themeBtn">🌙 حالت شب</button></div></div><div class="profileline"><span class="pill" id="headName">دانش‌آموز</span><span class="pill" id="headClass">پایه هشتم</span><span class="pill" id="headYear">۱۴۰۵–۱۴۰۶</span></div></header>
+<header><div class="top"><div><h1>School MAMD <span style="font-size:12px;opacity:.8">نسخه ۲.۱</span></h1><p>همراه هوشمند درس، امتحان و پیشرفت تحصیلی</p></div><div class="header-actions"><span class="pill" id="todayLabel"></span><span class="pill" id="cloudStatus">اتصال ابری…</span><button class="btn soft" id="installBtn" type="button">⬇️ نصب / دانلود برنامه</button><button class="btn soft" id="themeBtn">🌙 حالت شب</button></div></div><div class="profileline"><span class="pill" id="headName">دانش‌آموز</span><span class="pill" id="headClass">پایه هشتم</span><span class="pill" id="headYear">۱۴۰۵–۱۴۰۶</span></div></header>
 <main class="wrap">
 <nav id="nav"><button class="active" data-page="home">🏠 خانه</button><button data-page="timetable">📚 برنامه هفتگی</button><button data-page="exams">📝 امتحان‌ها</button><button data-page="grades">📊 نمره‌های کلاسی</button><button data-page="reportGrades">📑 ثبت کارنامه ماهانه</button><button data-page="tasks">✅ تکالیف</button><button data-page="calendar">📅 تقویم</button><button data-page="settings">⚙️ تنظیمات</button></nav>
 <section class="page active" id="home">
@@ -446,8 +446,8 @@ footer{padding:26px 0 34px;font-size:11.5px;opacity:.85}
 <div class="panel"><h2>اعلان‌ها و یادآوری</h2><p class="hint">در صورت پشتیبانی مرورگر، اجازه اعلان را فعال کن. یادآوری خودکار در زمان بسته بودن مرورگر تضمین‌شده نیست.</p><button class="btn soft" onclick="enableNotifications()">فعال‌سازی اعلان مرورگر</button></div>
 <div class="panel"><h2>پشتیبان‌گیری و بازیابی</h2><div class="actions no-print"><button class="btn soft" onclick="backup()">دانلود نسخه پشتیبان</button><label class="btn soft" style="margin:0">بازیابی از فایل<input type="file" accept="application/json" id="restoreFile" hidden onchange="restoreBackup(event)"></label></div><p class="hint">فایل پشتیبان شامل پروفایل، برنامه هفتگی، امتحان‌ها، نمره‌ها و تکالیف است.</p></div>
 <div class="panel"><h2>وضعیت قبولی و نتیجه سال</h2><div class="row"><div><label>وضعیت</label><select id="passStatus" onchange="savePass()"><option>هنوز مشخص نیست</option><option>قبول شدم</option><option>نیاز به تلاش بیشتر / تجدید</option></select></div><div><label>یادداشت</label><input id="passNote" placeholder="یادداشت شخصی" onchange="savePass()"></div></div></div>
-<div class="panel"><h2>حریم خصوصی و ذخیره‌سازی</h2><p class="hint">این نسخه اطلاعات را روی همین مرورگر و دستگاه ذخیره می‌کند. ورود چنددستگاهی و همگام‌سازی ابری واقعی هنوز فعال نیست و برای آن باید سرویس امن و تنظیمات اختصاصی مالک پروژه اضافه شود. برای جابه‌جایی دستگاه از نسخه پشتیبان استفاده کن.</p><div class="actions"><button class="btn soft" onclick="cloudLogout()">خروج از حساب ابری</button><button class="btn danger" onclick="clearAll()">پاک‌کردن همه اطلاعات این دستگاه</button></div></div></section>
-<footer>School MAMD v2 · ساخته‌شده برای برنامه‌ریزی بهتر</footer></main><div id="toast"></div>
+<div class="panel"><h2>حریم خصوصی و ذخیره‌سازی</h2><p class="hint">اطلاعات ابتدا روی همین مرورگر و دستگاه ذخیره می‌شود. با ساخت حساب یا ورود به حساب ابری و اتصال اینترنت، اطلاعات بین دستگاه‌ها همگام‌سازی می‌شود. پس از خروج از حساب ابری، نسخه محلی اطلاعات روی همین دستگاه باقی می‌ماند. در حالت آفلاین نیز می‌توانی با اطلاعات محلی کار کنی؛ تغییرات پس از اتصال و ورود دوباره همگام می‌شوند. برای اطمینان، هر چند وقت یک‌بار نسخه پشتیبان بگیر.</p><div class="actions"><button class="btn soft" onclick="cloudLogout()">خروج از حساب ابری</button><button class="btn soft" onclick="runStorageCheck()">بررسی ذخیره‌سازی</button><button class="btn danger" onclick="clearAll()">پاک‌کردن همه اطلاعات این دستگاه</button></div></div></section>
+<footer>School MAMD v2.1 · ساخته‌شده برای برنامه‌ریزی بهتر</footer></main><div id="toast"></div>
 <script>
 const KEY='school_mamd_v2';
 const defaults={profile:{name:'',cls:'هشتم',room:'',year:'۱۴۰۵-۱۴۰۶',pass:'هنوز مشخص نیست',passNote:''},timetable:[],exams:[],grades:[],reportGrades:[],tasks:[],theme:'light'};
@@ -645,7 +645,7 @@ function renderExams(){
  let arr=db.exams.map((x,i)=>({...x,i})).sort((a,b)=>a.date.localeCompare(b.date));
  $('examList').innerHTML=table(['تاریخ','زمان','درس','نوع','زمان باقی‌مانده','محدوده',''],arr.map(x=>{
   let d=countdown(x.date),label=d<0?'گذشته':d===0?'امروز':`${fa(d)} روز`;
-  return `<tr><td>${esc(dateWithParity(x.date))}</td><td>${esc(x.time||'—')}</td><td>${esc(x.subject)}</td><td>${esc(x.type)}</td><td class="${d>=0?'good':'bad'}">${label}</td><td>${esc(x.note||'—')}</td><td><button class="btn danger" onclick="del('exams',${x.i})">حذف</button></td></tr>`;
+  return `<tr><td>${esc(dateWithParity(x.date))}</td><td>${esc(x.time||'—')}</td><td>${esc(x.subject)}</td><td>${esc(x.type)}</td><td class="${d>=0?'good':'bad'}">${label}</td><td>${esc(x.note||'—')}</td><td><button class="btn soft" onclick="editExam(${x.i})">ویرایش</button> <button class="btn danger" onclick="del('exams',${x.i})">حذف</button></td></tr>`;
  }));
  let upcoming=arr.filter(x=>countdown(x.date)>=0);
  let next=upcoming[0];
@@ -698,7 +698,7 @@ function renderGrades(){let f=$('gradeFilter')?.value||'همه',arr=db.grades.ma
 function renderTasks(){
  renderWeeklyTaskEditor();
  let arr=db.tasks.map((x,i)=>({...x,i}));
- $('taskList').innerHTML=table(['وضعیت','روز','زنگ','عنوان','درس','مهلت','توضیحات',''],arr.map(x=>'<tr><td><button class="btn '+(x.done?'success':'soft')+'" onclick="toggleTask('+x.i+')">'+(x.done?'انجام شد':'باز')+'</button></td><td>'+esc(x.day||'—')+'</td><td>'+(x.period?'زنگ '+esc(['','اول','دوم','سوم'][Number(x.period)]||x.period):'—')+'</td><td>'+esc(x.title)+'</td><td>'+esc(x.subject||'—')+'</td><td>'+esc(x.due?dateWithParity(x.due):'—')+'</td><td>'+esc(x.note||'—')+'</td><td><button class="btn danger" onclick="del(\'tasks\','+x.i+')">حذف</button></td></tr>'));
+ $('taskList').innerHTML=table(['وضعیت','روز','زنگ','عنوان','درس','مهلت','توضیحات',''],arr.map(x=>'<tr><td><button class="btn '+(x.done?'success':'soft')+'" onclick="toggleTask('+x.i+')">'+(x.done?'انجام شد':'باز')+'</button></td><td>'+esc(x.day||'—')+'</td><td>'+(x.period?'زنگ '+esc(['','اول','دوم','سوم'][Number(x.period)]||x.period):'—')+'</td><td>'+esc(x.title)+'</td><td>'+esc(x.subject||'—')+'</td><td>'+esc(x.due?dateWithParity(x.due):'—')+'</td><td>'+esc(x.note||'—')+'</td><td><button class="btn soft" onclick="editTask('+x.i+')">ویرایش</button> <button class="btn danger" onclick="del(\'tasks\','+x.i+')">حذف</button></td></tr>'));
  const open=arr.filter(x=>!x.done),today=todayISO();
  const targetDate=new Date(today+'T00:00:00');
  const tomorrowMode=new Date().getHours()>=12;
@@ -857,4 +857,29 @@ if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('l
  };
 })();
 </script>
-</body></html>
+<style>
+#actionDialog{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:16px;background:#0d112299;backdrop-filter:blur(6px)}
+#actionDialog.open{display:flex}.action-sheet{width:min(520px,100%);max-height:92vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:24px;padding:21px;box-shadow:0 30px 90px -20px #000b}
+.action-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action-fields .full{grid-column:1/-1}.action-sheet h3{margin:0 0 16px;font-size:17px}.action-buttons{display:flex;gap:9px;margin-top:12px}.action-buttons .btn{flex:1;min-height:44px}
+@media(max-width:600px){#actionDialog{align-items:flex-end;padding:0}.action-sheet{width:100%;border-radius:24px 24px 0 0;padding:20px 17px calc(18px + env(safe-area-inset-bottom))}}
+@media(max-width:370px){.action-fields{grid-template-columns:1fr}}
+</style><script>
+(function(){
+ const $=id=>document.getElementById(id),days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];let done=null,focus=null;
+ function close(v){const r=$('actionDialog');r.classList.remove('open');document.body.style.overflow='';const cb=done;done=null;if(focus&&focus.focus)focus.focus();if(cb)cb(v);}
+ function ask(c){let r=$('actionDialog');if(!r){r=document.createElement('div');r.id='actionDialog';r.addEventListener('click',e=>{if(e.target===r)close(null)});document.body.appendChild(r);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&r.classList.contains('open'))close(null)});}
+ focus=document.activeElement;const fs=(c.fields||[]).map(f=>{let v=esc(f.value??''),el=f.type==='select'?'<select id="ad_'+f.k+'">'+f.opts.map(o=>'<option'+(o===String(f.value)?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'<input id="ad_'+f.k+'" type="'+(f.type||'text')+'" value="'+v+'">';return '<div class="'+(f.full?'full':'')+'"><label>'+f.label+'</label>'+el+'</div>';}).join('');
+ r.innerHTML='<div class="action-sheet" role="dialog" aria-modal="true"><h3>'+c.title+'</h3>'+(c.message?'<p class="hint">'+c.message+'</p>':'')+(fs?'<div class="action-fields">'+fs+'</div>':'')+'<div class="action-buttons"><button class="btn '+(c.danger?'danger':'primary')+'" id="adOk">'+(c.ok||'ذخیره تغییرات')+'</button><button class="btn soft" id="adCancel">انصراف</button></div></div>';
+ r.classList.add('open');document.body.style.overflow='hidden';return new Promise(resolve=>{done=resolve;$('adCancel').onclick=()=>close(null);$('adOk').onclick=()=>{let v={};(c.fields||[]).forEach(f=>v[f.k]=$('ad_'+f.k).value);close((c.fields||[]).length?v:true);};});
+ }
+ const dateOK=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(new Date(v+'T00:00:00').getTime());
+ window.editExam=async i=>{let x=db.exams[i];if(!x)return;let v=await ask({title:'ویرایش اطلاعات امتحان',fields:[{k:'subject',label:'نام درس',value:x.subject,full:true},{k:'type',label:'نوع امتحان',type:'select',value:x.type,opts:['امتحان مستمر','آزمون کلاسی','امتحان ماهانه','نوبت اول','نوبت دوم','پایانی']},{k:'date',label:'تاریخ امتحان',type:'date',value:x.date},{k:'time',label:'ساعت',type:'time',value:x.time||''},{k:'note',label:'محدوده یا توضیحات',value:x.note||'',full:true}]});if(!v)return;if(!v.subject.trim()||!dateOK(v.date))return toast('نام درس و تاریخ معتبر را وارد کن.');db.exams[i]={...x,...v,subject:v.subject.trim(),note:v.note.trim()};persist();toast('امتحان ویرایش شد.');};
+ window.editTask=async i=>{let x=db.tasks[i];if(!x)return;let v=await ask({title:'ویرایش تکلیف',fields:[{k:'title',label:'عنوان تکلیف',value:x.title,full:true},{k:'subject',label:'درس',value:x.subject||''},{k:'due',label:'مهلت انجام',type:'date',value:x.due||''},{k:'day',label:'روز هفته',type:'select',value:x.day||days[0],opts:days},{k:'period',label:'زنگ',type:'select',value:String(x.period||1),opts:['1','2','3']},{k:'note',label:'توضیحات',value:x.note||'',full:true}]});if(!v)return;if(!v.title.trim()||v.due&&!dateOK(v.due))return toast('عنوان تکلیف یا تاریخ مهلت معتبر نیست.');db.tasks[i]={...x,title:v.title.trim(),subject:v.subject.trim(),due:v.due,note:v.note.trim(),...(x.weekly?{day:v.day,period:Number(v.period)}:{})};persist();toast('تکلیف ویرایش شد.');};
+ window.del=async(t,i)=>{if(!Array.isArray(db[t])||!db[t][i])return;let ok=await ask({title:'تأیید حذف',message:'این مورد حذف شود؟ این کار قابل بازگشت نیست.',ok:'بله، حذف شود',danger:true});if(ok){db[t].splice(i,1);persist();toast('مورد حذف شد.');}};
+ window.clearAll=async()=>{let ok=await ask({title:'پاک‌کردن همه اطلاعات',message:'تمام اطلاعات محلی این دستگاه پاک می‌شود؛ نسخه ابری حذف نمی‌شود.',ok:'پاک‌کردن اطلاعات',danger:true});if(ok){localStorage.removeItem(KEY);location.reload();}};
+ window.addExam=()=>{let x={subject:$('exSubject').value.trim(),type:$('exType').value,date:$('exDate').value,time:$('exTime').value,note:$('exNote').value.trim()};if(!x.subject||!dateOK(x.date))return toast('نام درس و تاریخ معتبر امتحان را وارد کن.');db.exams.push(x);['exSubject','exDate','exDateDisplay','exTime','exNote'].forEach(id=>$(id).value='');persist();toast('امتحان ثبت شد.');};
+ window.addTask=()=>{let x={title:$('taskTitle').value.trim(),subject:$('taskSubject').value.trim(),due:$('taskDue').value,note:$('taskNote').value.trim(),done:false};if(!x.title||x.title.length>180||x.due&&!dateOK(x.due))return toast('عنوان تکلیف یا تاریخ مهلت معتبر نیست.');db.tasks.push(x);['taskTitle','taskSubject','taskDue','taskDueDisplay','taskNote'].forEach(id=>$(id).value='');persist();toast('تکلیف ثبت شد.');};
+ window.initCloudSync=async()=>{setCloudStatus('در حال بررسی اتصال…');try{let st=await apiCall('/api/status');if(cloudToken){try{await finishCloudLogin(cloudToken);return;}catch(e){localStorage.removeItem('school_mamd_cloud_token');cloudToken='';}}cloudGate(st.initialized?'login':'setup');}catch(e){$('authGate').hidden=true;setCloudStatus('آفلاین · ذخیره محلی');}};
+ window.runStorageCheck=()=>{try{let raw=localStorage.getItem(KEY),d=JSON.parse(raw||'null');if(!d||!Array.isArray(d.exams)||!Array.isArray(d.tasks)||!Array.isArray(d.grades))throw Error();let k='__school_mamd_21_check__';localStorage.setItem(k,'ok');let ok=localStorage.getItem(k)==='ok';localStorage.removeItem(k);if(!ok)throw Error();toast('ذخیره محلی فعال است؛ داده‌ها پس از بارگذاری مجدد از حافظه خوانده می‌شوند.');}catch(e){toast('بررسی ذخیره‌سازی ناموفق بود؛ مجوز حافظه مرورگر را بررسی کن.');}};
+})();
+</script></body></html>
