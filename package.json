@@ -1,0 +1,47 @@
+{
+  "name": "school-mamd-desktop",
+  "version": "2.5.0",
+  "description": "نسخه دسکتاپ برنامه School MAMD برای ویندوز",
+  "private": true,
+  "main": "desktop-main.js",
+  "author": "MAMD",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "ir.mamd.school",
+    "productName": "School MAMD",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop-main.js",
+      "index.html",
+      "manifest.webmanifest",
+      "sw.js",
+      "icons/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "School MAMD"
+    }
+  }
+}
