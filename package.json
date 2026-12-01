@@ -1,17 +1,21 @@
 {
-  "name": "school-mamd-desktop",
+  "name": "school-mamd",
   "version": "2.5.0",
-  "description": "نسخه دسکتاپ برنامه School MAMD برای ویندوز",
+  "description": "School MAMD desktop and Android app",
   "private": true,
   "main": "desktop-main.js",
   "author": "MAMD",
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win nsis --publish never"
+    "build:win": "electron-builder --win nsis --publish never",
+    "prepare:android": "node -e \"const fs=require('fs');fs.rmSync('www',{recursive:true,force:true});fs.mkdirSync('www/icons',{recursive:true});for(const f of ['index.html','manifest.webmanifest','sw.js'])fs.copyFileSync(f,'www/'+f);for(const f of fs.readdirSync('icons'))if(f.endsWith('.png'))fs.copyFileSync('icons/'+f,'www/icons/'+f);\"",
+    "build:android:debug": "npm run prepare:android && npx cap sync android && cd android && ./gradlew assembleDebug",
+    "build:android:release": "npm run prepare:android && npx cap sync android && cd android && ./gradlew bundleRelease"
   },
   "devDependencies": {
     "electron": "^39.2.0",
-    "electron-builder": "^26.0.12"
+    "electron-builder": "^26.0.12",
+    "@capacitor/cli": "^7.4.3"
   },
   "build": {
     "appId": "ir.mamd.school",
@@ -43,5 +47,9 @@
       "createStartMenuShortcut": true,
       "shortcutName": "School MAMD"
     }
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/android": "^7.4.3"
   }
 }
