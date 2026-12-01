@@ -1,0 +1,9 @@
+{
+  "appId": "ir.mamd.school",
+  "appName": "School MAMD",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
