@@ -1210,7 +1210,151 @@ if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('l
 .exam-status-select.exam-cancelled{color:var(--orange);border-color:var(--orange)}
 .exam-cancelled-row{opacity:.78;background:color-mix(in srgb,var(--orange) 7%,transparent)}
 .exam-cancelled{color:var(--orange)!important}
-\n/* Attendance section */\n.attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}.attendance-stats .card{margin:0}.attendance-stats .stat strong{font-size:24px}\n@media(max-width:600px){.attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.attendance-stats .card{padding:10px 7px}.attendance-stats .stat strong{font-size:20px}}\n</style><script>
+
+/* Attendance section */
+.attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}.attendance-stats .card{margin:0}.attendance-stats .stat strong{font-size:24px}
+@media(max-width:600px){.attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.attendance-stats .card{padding:10px 7px}.attendance-stats .stat strong{font-size:20px}}
+
+
+/* ===== School MAMD visual refresh: all sections ===== */
+:root{
+ --radius-xl:24px;
+ --radius-lg:18px;
+ --radius-md:14px;
+ --shadow-soft:0 12px 34px rgba(34,43,86,.075);
+ --shadow-hover:0 18px 42px rgba(34,43,86,.13);
+}
+[data-theme=dark]{
+ --shadow-soft:0 12px 34px rgba(0,0,0,.20);
+ --shadow-hover:0 18px 42px rgba(0,0,0,.32);
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 5% 0%,rgba(101,88,232,.075),transparent 34rem),
+  radial-gradient(ellipse at 95% 28%,rgba(20,184,166,.055),transparent 30rem),
+  var(--bg);
+ line-height:1.75;
+}
+header{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:linear-gradient(118deg,#191747 0%,#4c43b5 52%,#7166ef 100%);
+ padding-top:25px;padding-bottom:24px;
+}
+header:before,header:after{
+ content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;
+}
+header:before{width:360px;height:360px;inset-inline-end:-100px;top:-230px;background:#ffffff13}
+header:after{width:230px;height:230px;inset-inline-start:18%;bottom:-190px;background:#69e3d326;filter:blur(2px)}
+header .top{position:relative}
+header h1{letter-spacing:-.5px;text-shadow:0 3px 18px #17133c55}
+header p{max-width:520px}
+.profileline .pill{backdrop-filter:blur(12px);background:#ffffff18}
+.wrap{max-width:1240px;margin-top:24px}
+nav#nav{
+ position:sticky;top:10px;z-index:45;
+ padding:8px;margin:0 0 18px;
+ border:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+ border-radius:18px;background:color-mix(in srgb,var(--card) 88%,transparent);
+ box-shadow:0 8px 26px #18213b0d;
+ backdrop-filter:blur(16px);
+}
+nav#nav button{
+ border:1px solid transparent;border-radius:12px;
+ transition:background .2s,border-color .2s,color .2s,transform .2s;
+}
+nav#nav button:hover{border-color:var(--line);transform:translateY(-1px)}
+nav#nav button.active{
+ background:linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 76%,#2dd4bf));
+ box-shadow:0 6px 16px color-mix(in srgb,var(--primary) 25%,transparent);
+}
+.page.active{animation:pageIn .24s ease both}
+@keyframes pageIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.panel,.card{
+ border:1px solid color-mix(in srgb,var(--line) 86%,transparent);
+ border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);
+ transition:box-shadow .22s,border-color .22s,transform .22s;
+}
+.panel:hover,.card:hover{border-color:color-mix(in srgb,var(--primary) 22%,var(--line));box-shadow:var(--shadow-hover)}
+.panel{padding:19px}
+.panel>h2{display:flex;align-items:center;gap:8px;line-height:1.7}
+.panel>h2:after{
+ content:"";height:3px;width:24px;border-radius:8px;
+ background:linear-gradient(90deg,var(--primary),#2dd4bf);margin-inline-start:auto;
+}
+.stat{position:relative;overflow:hidden;min-height:105px}
+.stat:after{
+ content:"";position:absolute;width:82px;height:82px;border-radius:50%;
+ inset-inline-end:-30px;bottom:-38px;background:color-mix(in srgb,var(--primary) 9%,transparent);
+}
+.stat strong{font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.row,.row3{align-items:end}
+input,select,textarea{
+ border-radius:12px;transition:border-color .18s,box-shadow .18s,background .18s;
+}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--primary) 42%,var(--line))}
+input:focus,select:focus,textarea:focus{
+ border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 14%,transparent);
+}
+button,.btn{transition:transform .16s,box-shadow .16s,filter .16s}
+button:active,.btn:active{transform:scale(.975)}
+.btn{border-radius:12px}
+.btn.primary{background:linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 72%,#2dd4bf));box-shadow:0 5px 13px color-mix(in srgb,var(--primary) 20%,transparent)}
+.btn.primary:hover{filter:brightness(1.06);box-shadow:0 8px 18px color-mix(in srgb,var(--primary) 28%,transparent)}
+.btn.soft{border:1px solid color-mix(in srgb,var(--primary) 13%,var(--line))}
+.btn.danger{background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red)}
+.tag,.pill{font-weight:700}
+.empty{border:1px dashed var(--line);border-radius:14px;line-height:2}
+.tablewrap{border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{min-width:600px}
+th{position:sticky;top:0;background:color-mix(in srgb,var(--soft) 72%,var(--card));color:var(--text);font-weight:800}
+td{line-height:1.8}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:color-mix(in srgb,var(--primary) 5%,transparent)}
+.subject,.exam-period-section,.day-card{
+ border-radius:15px;transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+.subject:hover,.day-card:hover{border-color:color-mix(in srgb,var(--primary) 35%,var(--line));box-shadow:var(--shadow-soft)}
+.exam-period-section{background:color-mix(in srgb,var(--soft) 24%,var(--card));padding:16px}
+.exam-period-section h3{font-size:14px}
+.exam-progress-item{border-radius:14px}
+.exam-status-select{font-size:12px}
+.bar{background:color-mix(in srgb,var(--primary) 10%,var(--line))}
+.bar>i{background:linear-gradient(90deg,var(--primary),#2dd4bf)}
+.report-bar-fill{background:linear-gradient(180deg,#8b82ff,var(--primary))}
+.persian-date-field{gap:7px}
+.persian-date-field button{min-width:44px}
+.persian-calendar{border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 70px #0004}
+#toast{max-width:calc(100vw - 28px);text-align:center;line-height:1.8;box-shadow:0 12px 34px #0003}
+#actionDialog .action-sheet{box-shadow:0 28px 90px #0005}
+#cloudStatus{display:inline-flex;align-items:center;gap:8px}
+#cloudStatus:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 45%,transparent);outline-offset:2px}
+@media(min-width:761px){
+ .grid{gap:14px}
+ .panel{padding:21px}
+ .page>.row{align-items:stretch}
+}
+@media(max-width:760px){
+ header{padding:18px 15px 16px}
+ .wrap{margin-top:13px}
+ nav#nav{top:auto;position:fixed;bottom:0;left:0;right:0;border-radius:0;border-inline:0;border-bottom:0;margin:0}
+ .panel,.card{border-radius:15px}
+}
+@media(max-width:600px){
+ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ nav#nav{padding:7px 8px calc(7px + env(safe-area-inset-bottom));gap:5px}
+ nav#nav button{min-height:46px;padding:8px 11px;border-radius:12px}
+ .panel{padding:14px}
+ .stat{min-height:88px}
+ .exam-period-section{padding:11px}
+ .exam-progress{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tablewrap{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style><script>
 (function(){
  const $=id=>document.getElementById(id),days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];let done=null,focus=null;
  function close(v){const r=$('actionDialog');r.classList.remove('open');document.body.style.overflow='';const cb=done;done=null;if(focus&&focus.focus)focus.focus();if(cb)cb(v);}
