@@ -888,23 +888,32 @@ function renderTT(){
  $('todayLessons').innerHTML=matches.length?matches.sort((a,b)=>(Number(a.period)||99)-(Number(b.period)||99)).map(x=>'<p><b>'+(x.period?'زنگ '+['','اول','دوم','سوم'][x.period]:esc(x.time))+'</b> · '+esc(x.subject)+'</p>').join(''):'برای امروز برنامه‌ای ثبت نشده.';
 }
 function countdown(date){let a=new Date(todayISO()+'T00:00:00'),b=new Date(date+'T00:00:00');return Math.round((b-a)/86400000)}
-function toggleExamDone(i,checked){
- if(!db.exams[i])return;
- db.exams[i].done=!!checked;
- db.exams[i].doneAt=checked?new Date().toISOString():null;
+function getExamStatus(x){
+ return x.status==='cancelled'?'cancelled':(x.status==='done'||x.done===true?'done':'pending');
+}
+function toggleExamStatus(i,status){
+ if(!db.exams[i]||!['pending','done','cancelled'].includes(status))return;
+ db.exams[i].status=status;
+ db.exams[i].done=status==='done';
+ db.exams[i].doneAt=status==='done'?new Date().toISOString():null;
  persist();
- toast(checked?'وضعیت امتحان ثبت شد: دادم.':'وضعیت امتحان تغییر کرد: ندادم.');
+ toast(status==='done'?'وضعیت امتحان ثبت شد: دادم.':status==='cancelled'?'امتحان به‌عنوان لغوشده ثبت شد.':'وضعیت امتحان ثبت شد: ندادم.');
 }
 function renderExams(){
- let arr=db.exams.map((x,i)=>({...x,i})).sort((a,b)=>a.date.localeCompare(b.date));
- const completed=arr.filter(x=>x.done===true).length,remaining=arr.length-completed;
+ let arr=db.exams.map((x,i)=>({...x,i,status:getExamStatus(x)})).sort((a,b)=>a.date.localeCompare(b.date));
+ const completed=arr.filter(x=>x.status==='done').length;
+ const cancelled=arr.filter(x=>x.status==='cancelled').length;
+ const remaining=arr.filter(x=>x.status==='pending').length;
  const progress=$('examProgress');
- if(progress)progress.innerHTML='<div class="exam-progress-item"><small>کل امتحان‌ها</small><b>'+fa(arr.length)+'</b></div><div class="exam-progress-item"><small>داده‌ام</small><b class="good">'+fa(completed)+'</b></div><div class="exam-progress-item"><small>نداده‌ام</small><b class="bad">'+fa(remaining)+'</b></div>';
+ if(progress)progress.innerHTML='<div class="exam-progress-item"><small>کل امتحان‌ها</small><b>'+fa(arr.length)+'</b></div><div class="exam-progress-item"><small>داده‌ام</small><b class="good">'+fa(completed)+'</b></div><div class="exam-progress-item"><small>نداده‌ام</small><b class="bad">'+fa(remaining)+'</b></div><div class="exam-progress-item"><small>کنسل‌شده</small><b style="color:var(--orange)">'+fa(cancelled)+'</b></div>';
  $('examList').innerHTML=table(['تاریخ','زمان','درس','نوع','زمان باقی‌مانده','محدوده','وضعیت',''],arr.map(x=>{
   let d=countdown(x.date),label=d<0?'گذشته':d===0?'امروز':`${fa(d)} روز`;
-  return `<tr class="${x.done?'exam-completed':''}"><td>${esc(dateWithParity(x.date))}</td><td>${esc(x.time||'—')}</td><td>${esc(x.subject)}</td><td>${esc(x.type)}</td><td class="${d>=0?'good':'bad'}">${label}</td><td>${esc(x.note||'—')}</td><td><label class="exam-check"><input type="checkbox" ${x.done?'checked':''} onchange="toggleExamDone(${x.i},this.checked)"><span>${x.done?'دادم':'ندادم'}</span></label></td><td><button class="btn soft" onclick="editExam(${x.i})">ویرایش</button> <button class="btn danger" onclick="del('exams',${x.i})">حذف</button></td></tr>`;
+  let statusLabel=x.status==='done'?'دادم':x.status==='cancelled'?'کنسل شد':'ندادم';
+  let statusClass=x.status==='done'?'good':x.status==='cancelled'?'exam-cancelled':'bad';
+  let statusOptions=[['pending','ندادم'],['done','دادم'],['cancelled','کنسل شد']];
+  return `<tr class="${x.status==='done'?'exam-completed':x.status==='cancelled'?'exam-cancelled-row':''}"><td>${esc(dateWithParity(x.date))}</td><td>${esc(x.time||'—')}</td><td>${esc(x.subject)}</td><td>${esc(x.type)}</td><td class="${x.status==='cancelled'?'exam-cancelled':d>=0?'good':'bad'}">${x.status==='cancelled'?'لغو شده':label}</td><td>${esc(x.note||'—')}</td><td><select class="exam-status-select ${statusClass}" aria-label="وضعیت امتحان ${esc(x.subject)}" onchange="toggleExamStatus(${x.i},this.value)">${statusOptions.map(([v,t])=>'<option value="'+v+'" '+(x.status===v?'selected':'')+'>'+t+'</option>').join('')}</select></td><td><button class="btn soft" onclick="editExam(${x.i})">ویرایش</button> <button class="btn danger" onclick="del('exams',${x.i})">حذف</button></td></tr>`;
  }));
- let upcoming=arr.filter(x=>!x.done&&countdown(x.date)>=0);
+ let upcoming=arr.filter(x=>x.status==='pending'&&countdown(x.date)>=0);
  let next=upcoming[0];
  let nearest=next?`<div><b>${esc(next.subject)}</b><p class="hint">${esc(dateWithParity(next.date))} · ${esc(next.type)}${next.time?' · '+esc(next.time):''}</p><h2 class="good">${countdown(next.date)===0?'امروز!':fa(countdown(next.date))+' روز مانده'}</h2></div>`:'<div class="empty">امتحان آینده‌ای ثبت نشده.</div>';
  let list=upcoming.length?`<h3>فهرست امتحان‌های آینده</h3><div>${upcoming.map(x=>`<div class="subject" style="margin-top:7px"><b>${esc(x.subject)}</b><small>${esc(dateWithParity(x.date))} · ${esc(x.type)}${x.time?' · '+esc(x.time):''}</small><small class="${countdown(x.date)===0?'good':'hint'}">${countdown(x.date)===0?'امروز':fa(countdown(x.date))+' روز مانده'}</small></div>`).join('')}</div>`:'';
@@ -1148,6 +1157,14 @@ if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('l
 #cloudStatus[data-state=offline]::before{background:#f0b24c;box-shadow:0 0 0 3px #f0b24c33}#cloudStatus[data-state=online]::before{background:#7CF2C0;box-shadow:0 0 0 3px #7cf2c033}
 @media(max-width:600px){#actionDialog{align-items:flex-end;padding:0}.action-sheet{width:100%;border-radius:24px 24px 0 0;padding:20px 17px calc(18px + env(safe-area-inset-bottom))}}
 @media(max-width:370px){.action-fields{grid-template-columns:1fr}}
+
+/* Three-state exam status */
+.exam-status-select{min-width:94px;width:auto;min-height:36px;padding:6px 26px 6px 8px;font-size:11px;font-weight:700;border-radius:10px;background-color:var(--bg)}
+.exam-status-select.good{color:var(--green);border-color:var(--green)}
+.exam-status-select.bad{color:var(--red);border-color:var(--red)}
+.exam-status-select.exam-cancelled{color:var(--orange);border-color:var(--orange)}
+.exam-cancelled-row{opacity:.78;background:color-mix(in srgb,var(--orange) 7%,transparent)}
+.exam-cancelled{color:var(--orange)!important}
 </style><script>
 (function(){
  const $=id=>document.getElementById(id),days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];let done=null,focus=null;
