@@ -612,6 +612,61 @@ header{margin-bottom:0}
 @media(max-width:600px){.exam-progress-item{padding:9px}.exam-progress-item b{font-size:19px}}
 
 .footer-credit{display:inline-block;margin-top:5px;color:var(--muted);font-size:10px;letter-spacing:.1px}.footer-credit strong{color:var(--primary);font-weight:800}
+
+/* ===================== Graphic layer 4 (decoration only) ===================== */
+/* ---- Login gate: illustrated ---- */
+.auth-gate{
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='.2'%3E%3Cpath d='M50 60l6 12 13 2-9.500 9 2.500 13-12-6-12 6 2.500-13-9.500-9 13-2z'/%3E%3Ccircle cx='250' cy='70' r='14'/%3E%3Cpath d='M170 40h22M181 29v22'/%3E%3Cpath d='M300 200l11 19 11-19z'/%3E%3Crect x='60' y='230' width='24' height='24' rx='7' transform='rotate(16 72 242)'/%3E%3Cpath d='M180 300q10-16 20 0t20 0'/%3E%3Cpath d='M130 160l30-12 30 12-30 12z'/%3E%3C/svg%3E") 0 0/360px 360px,
+  radial-gradient(700px 420px at 85% 0,#c026d366,transparent 70%),
+  radial-gradient(600px 400px at 0 100%,#0ea5e944,transparent 70%),
+  linear-gradient(135deg,#14113d,#4b3fd1 70%,#7c3aed);
+}
+.auth-gate::before,.auth-gate::after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(2px)}
+.auth-gate::before{width:320px;height:320px;left:8%;top:10%;background:radial-gradient(circle,#ffffff26,transparent 68%);animation:floaty 10s ease-in-out infinite}
+.auth-gate::after{width:260px;height:260px;right:10%;bottom:8%;background:radial-gradient(circle,#f0abfc44,transparent 70%);animation:floaty 12s ease-in-out infinite reverse}
+.auth-card{position:relative;margin-top:36px;padding-top:54px;text-align:center;animation:pageIn .5s var(--ease) both}
+.auth-card::before{
+ content:"🎓";position:absolute;top:-38px;left:50%;transform:translateX(-50%);width:76px;height:76px;border-radius:26px;display:grid;place-items:center;font-size:38px;
+ background:linear-gradient(135deg,#6558e8,#a855f7);box-shadow:0 18px 36px -12px #6558e8cc,inset 0 2px 0 #ffffff66,0 0 0 8px #ffffff40;
+}
+.auth-card h2{text-align:center}
+.auth-card p,.auth-card label{text-align:center;display:block}
+.auth-card input[type=password]{
+ text-align:center;padding-inline-start:44px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237a84a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='3'/%3E%3Cpath d='M8 11V8a4 4 0 018 0v3'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 14px center;
+}
+.auth-card .btn.primary{width:100%;min-height:46px;position:relative;overflow:hidden}
+.auth-card .btn.primary::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-80px}100%{left:120%}}
+
+/* ---- Attendance: proper icons & colours ---- */
+.attendance-stats .card.stat:nth-child(1){--k:#10b981}.attendance-stats .card.stat:nth-child(1)::before{background:linear-gradient(90deg,#10b981,#6ee7b7)}
+.attendance-stats .card.stat:nth-child(2){--k:#ef5b6b}.attendance-stats .card.stat:nth-child(2)::before{background:linear-gradient(90deg,#ef5b6b,#fda4af)}
+.attendance-stats .card.stat:nth-child(3){--k:#0ea5e9}.attendance-stats .card.stat:nth-child(3)::before{background:linear-gradient(90deg,#0ea5e9,#7dd3fc)}
+.attendance-stats .card.stat:nth-child(1)::after{content:"✅";background:linear-gradient(135deg,#10b981,#34d399)}
+.attendance-stats .card.stat:nth-child(2)::after{content:"❌";background:linear-gradient(135deg,#ef5b6b,#fb7185)}
+.attendance-stats .card.stat:nth-child(3)::after{content:"🏖️";background:linear-gradient(135deg,#0ea5e9,#38bdf8)}
+
+/* ---- Every page: gradient accent on the first panel ---- */
+.page>.panel:first-child{box-shadow:var(--shadow),inset 0 5px 0 0 transparent;border-top:0;position:relative}
+.page>.panel:first-child>h2:first-child{position:relative}
+.page>.panel:first-child::after{content:""!important;position:absolute!important;top:0!important;left:22px!important;right:22px!important;bottom:auto!important;width:auto!important;height:4px!important;inset-inline:22px!important;border-radius:0 0 8px 8px!important;background:linear-gradient(90deg,#6558e8,#a855f7,#ec4899,#f59e0b)!important;opacity:1!important;transform:none!important;animation:none!important}
+
+/* ---- Inputs: playful focus + selects ---- */
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px #6558e82e,0 10px 24px -14px #6558e8}
+.persian-date-field .btn{border-radius:12px}
+
+/* ---- Chips & tags pop ---- */
+.tag{box-shadow:0 6px 14px -8px #6558e8aa}
+.btn.success::before{content:none}
+
+@media(max-width:600px){
+ .auth-card{padding-top:50px}
+ .auth-card::before{width:66px;height:66px;font-size:32px;top:-33px}
+}
+@media(prefers-reduced-motion:reduce){.auth-gate::before,.auth-gate::after,.auth-card .btn.primary::after{animation:none}}
 </style></head>
 <body>
 <div class="auth-gate" id="authGate" hidden>
@@ -647,7 +702,8 @@ header{margin-bottom:0}
 <div class="row"><div class="panel"><h2>کلاس‌های امروز</h2><div id="todayLessons" class="empty">برنامه‌ای برای امروز ثبت نشده.</div></div><div class="panel"><h2>نزدیک‌ترین امتحان</h2><div id="nextExam" class="empty">امتحانی ثبت نشده.</div></div></div>
 <div class="panel"><h2>تکالیف و کارهای نزدیک</h2><div id="homeTasks" class="empty">تکلیف بازی نداری.</div></div>
 </section>
-<section class="page" id="attendance"><div class="panel"><h2>🟢 ثبت حضور و غیاب روزانه</h2><p class="hint">هر روز که وارد برنامه شدی، وضعیت همان روز را ثبت کن. اگر هنوز ثبت نکرده باشی، در صفحه خانه هم به تو یادآوری می‌شود.</p><div class="row"><div><label for="attendanceDate">تاریخ</label><div class="persian-date-field"><input id="attendanceDate" type="hidden"><input id="attendanceDateDisplay" type="text" readonly placeholder="انتخاب تاریخ شمسی" onclick="openPersianDatePicker('attendanceDate')"><button type="button" class="btn soft" onclick="openPersianDatePicker('attendanceDate')" aria-label="باز کردن تقویم فارسی">📅</button></div></div><div><label for="attendanceStatus">وضعیت</label><select id="attendanceStatus"><option value="present">حاضر بودم</option><option value="absent">غایب بودم</option><option value="holiday">مدرسه تعطیل بود</option></select></div></div><div class="actions"><button class="btn primary" onclick="saveAttendanceForm()">💾 ثبت وضعیت روز</button></div></div><div class="panel"><div class="top"><h2>📋 سوابق حضور و غیاب</h2><span class="tag" id="attendanceTotal">۰ روز ثبت‌شده</span></div><div class="grid attendance-stats"><div class="card stat"><small>حاضر</small><strong id="attendancePresent">۰</strong></div><div class="card stat"><small>غایب</small><strong id="attendanceAbsent">۰</strong></div><div class="card stat"><small>تعطیل</small><strong id="attendanceHoliday">۰</strong></div></div><div id="attendanceList"></div></div></section>\n<section class="page" id="timetable">
+<section class="page" id="attendance"><div class="panel"><h2>🟢 ثبت حضور و غیاب روزانه</h2><p class="hint">هر روز که وارد برنامه شدی، وضعیت همان روز را ثبت کن. اگر هنوز ثبت نکرده باشی، در صفحه خانه هم به تو یادآوری می‌شود.</p><div class="row"><div><label for="attendanceDate">تاریخ</label><div class="persian-date-field"><input id="attendanceDate" type="hidden"><input id="attendanceDateDisplay" type="text" readonly placeholder="انتخاب تاریخ شمسی" onclick="openPersianDatePicker('attendanceDate')"><button type="button" class="btn soft" onclick="openPersianDatePicker('attendanceDate')" aria-label="باز کردن تقویم فارسی">📅</button></div></div><div><label for="attendanceStatus">وضعیت</label><select id="attendanceStatus"><option value="present">حاضر بودم</option><option value="absent">غایب بودم</option><option value="holiday">مدرسه تعطیل بود</option></select></div></div><div class="actions"><button class="btn primary" onclick="saveAttendanceForm()">💾 ثبت وضعیت روز</button></div></div><div class="panel"><div class="top"><h2>📋 سوابق حضور و غیاب</h2><span class="tag" id="attendanceTotal">۰ روز ثبت‌شده</span></div><div class="grid attendance-stats"><div class="card stat"><small>حاضر</small><strong id="attendancePresent">۰</strong></div><div class="card stat"><small>غایب</small><strong id="attendanceAbsent">۰</strong></div><div class="card stat"><small>تعطیل</small><strong id="attendanceHoliday">۰</strong></div></div><div id="attendanceList"></div></div></section>
+<section class="page" id="timetable">
 <div class="panel">
  <div class="top"><h2>برنامه هفتگی مدرسه</h2><span class="tag">زنگ اول تا سوم</span></div>
  <p class="hint">درس هر سه زنگ را برای تمام روزهای هفته همین‌جا وارد کن و در پایان فقط یک‌بار ذخیره بزن.</p>
