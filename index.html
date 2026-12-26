@@ -611,6 +611,7 @@ header{margin-bottom:0}
 .exam-completed td:nth-child(3){text-decoration:line-through;text-decoration-color:var(--green)}
 @media(max-width:600px){.exam-progress-item{padding:9px}.exam-progress-item b{font-size:19px}}
 
+.footer-credit{display:inline-block;margin-top:5px;color:var(--muted);font-size:10px;letter-spacing:.1px}.footer-credit strong{color:var(--primary);font-weight:800}
 </style></head>
 <body>
 <div class="auth-gate" id="authGate" hidden>
@@ -664,7 +665,7 @@ header{margin-bottom:0}
 <div class="panel"><h2>پشتیبان‌گیری و بازیابی</h2><div class="actions no-print"><button class="btn soft" onclick="backup()">دانلود نسخه پشتیبان</button><label class="btn soft" style="margin:0">بازیابی از فایل<input type="file" accept="application/json" id="restoreFile" hidden onchange="restoreBackup(event)"></label></div><p class="hint">فایل پشتیبان شامل پروفایل، برنامه هفتگی، امتحان‌ها، نمره‌ها و تکالیف است.</p></div>
 <div class="panel"><h2>وضعیت قبولی و نتیجه سال</h2><div class="row"><div><label>وضعیت</label><select id="passStatus" onchange="savePass()"><option>هنوز مشخص نیست</option><option>قبول شدم</option><option>نیاز به تلاش بیشتر / تجدید</option></select></div><div><label>یادداشت</label><input id="passNote" placeholder="یادداشت شخصی" onchange="savePass()"></div></div></div>
 <div class="panel"><h2>حریم خصوصی و ذخیره‌سازی</h2><p class="hint">اطلاعات ابتدا روی همین مرورگر و دستگاه ذخیره می‌شود. با ساخت حساب یا ورود به حساب ابری و اتصال اینترنت، اطلاعات بین دستگاه‌ها همگام‌سازی می‌شود. پس از خروج از حساب ابری، نسخه محلی اطلاعات روی همین دستگاه باقی می‌ماند. در حالت آفلاین نیز می‌توانی با اطلاعات محلی کار کنی؛ تغییرات پس از اتصال و ورود دوباره همگام می‌شوند. برای اطمینان، هر چند وقت یک‌بار نسخه پشتیبان بگیر.</p><div class="actions"><button class="btn soft" onclick="cloudLogout()">خروج از حساب ابری</button><button class="btn soft" onclick="runStorageCheck()">بررسی ذخیره‌سازی</button><button class="btn danger" onclick="clearAll()">پاک‌کردن همه اطلاعات این دستگاه</button></div></div></section>
-<footer>School MAMD v2.1 · ساخته‌شده برای برنامه‌ریزی بهتر</footer></main><div id="toast"></div>
+<footer>School MAMD v2.1 · ساخته‌شده برای برنامه‌ریزی بهتر<br><span class="footer-credit">ساخته شده با ❤️ <strong>solodeveloperLab</strong></span></footer></main><div id="toast"></div>
 <script>
 const KEY='school_mamd_v2';
 const defaults={profile:{name:'',cls:'هشتم',room:'',year:'۱۴۰۵-۱۴۰۶',pass:'هنوز مشخص نیست',passNote:''},timetable:[],exams:[],grades:[],reportGrades:[],tasks:[],attendance:[],theme:'light'};
