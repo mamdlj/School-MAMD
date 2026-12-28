@@ -685,7 +685,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px #6558e82e,0 10px 24
   <p class="auth-error" id="authError"></p>
  </div>
 </div>
-<header><div class="top"><div><h1>School MAMD <span style="font-size:12px;opacity:.8">نسخه ۲.۱</span></h1><p>همراه هوشمند درس، امتحان و پیشرفت تحصیلی</p></div><div class="header-actions"><span class="pill" id="todayLabel"></span><span class="pill" id="cloudStatus">اتصال ابری…</span><button class="btn soft" id="installBtn" type="button">⬇️ نصب / دانلود برنامه</button><button class="btn soft" id="themeBtn">🌙 حالت شب</button></div></div><div class="profileline"><span class="pill" id="headName">دانش‌آموز</span><span class="pill" id="headClass">پایه هشتم</span><span class="pill" id="headYear">۱۴۰۵–۱۴۰۶</span></div></header>
+<header><div class="top"><div><h1>School MAMD <span style="font-size:12px;opacity:.8">نسخه ۲.۲</span></h1><p>همراه هوشمند درس، امتحان و پیشرفت تحصیلی</p></div><div class="header-actions"><span class="pill" id="todayLabel"></span><span class="pill" id="cloudStatus">اتصال ابری…</span><button class="btn soft" id="installBtn" type="button">⬇️ نصب / دانلود برنامه</button><button class="btn soft" id="themeBtn">🌙 حالت شب</button></div></div><div class="profileline"><span class="pill" id="headName">دانش‌آموز</span><span class="pill" id="headClass">پایه هشتم</span><span class="pill" id="headYear">۱۴۰۵–۱۴۰۶</span></div></header>
 <main class="wrap">
 <nav id="nav"><button class="active" data-page="home">🏠 خانه</button><button data-page="attendance">🟢 حضور و غیاب</button><button data-page="timetable">📚 برنامه هفتگی</button><button data-page="exams">📝 امتحان‌ها</button><button data-page="grades">📊 نمره‌های کلاسی</button><button data-page="reportGrades">📑 ثبت کارنامه ماهانه</button><button data-page="tasks">✅ تکالیف</button><button data-page="calendar">📅 تقویم</button><button data-page="settings">⚙️ تنظیمات</button></nav>
 <section class="page active" id="home">
@@ -698,7 +698,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px #6558e82e,0 10px 24
 <input type="hidden" id="schoolEndDate"><input type="hidden" id="schoolEndDateDisplay">
 </section>
 <div class="panel" id="homeAttendancePrompt"><h2>🗓️ حضور و غیاب امروز</h2><div id="homeAttendanceContent"></div></div><div class="grid"><div class="card stat"><small>میانگین کل</small><strong id="avgAll">—</strong></div><div class="card stat"><small>امتحان‌های پیش‌رو</small><strong id="examTotal">۰</strong></div><div class="card stat"><small>تکالیف باز</small><strong id="taskOpen">۰</strong></div><div class="card stat"><small>نمره‌های ثبت‌شده</small><strong id="gradeTotal">۰</strong></div></div>
-<div class="panel"><h2>نمای کلی پیشرفت درسی</h2><div id="subjectProgress" class="subjects"><div class="empty">برای دیدن پیشرفت، نمره ثبت کن.</div></div></div><div class="panel"><h2>📈 نمودار نمرات کارنامه ماهانه</h2><div id="homeReportChart" class="report-chart"><div class="empty">نمره کارنامه ثبت کن تا نمودار نمایش داده شود.</div></div></div>
+<div class="panel"><h2>نمای کلی پیشرفت درسی</h2><div id="subjectProgress" class="subjects"><div class="empty">برای دیدن پیشرفت، نمره ثبت کن.</div></div></div><div class="panel" id="insightsPanel"><h2>📊 تحلیل عملکرد تحصیلی</h2><div id="insightsContent" class="subjects"><div class="empty">با ثبت نمره، تحلیل عملکردت نمایش داده می‌شود.</div></div></div><div class="panel"><h2>📈 نمودار نمرات کارنامه ماهانه</h2><div id="homeReportChart" class="report-chart"><div class="empty">نمره کارنامه ثبت کن تا نمودار نمایش داده شود.</div></div></div>
 <div class="row"><div class="panel"><h2>کلاس‌های امروز</h2><div id="todayLessons" class="empty">برنامه‌ای برای امروز ثبت نشده.</div></div><div class="panel"><h2>نزدیک‌ترین امتحان</h2><div id="nextExam" class="empty">امتحانی ثبت نشده.</div></div></div>
 <div class="panel"><h2>تکالیف و کارهای نزدیک</h2><div id="homeTasks" class="empty">تکلیف بازی نداری.</div></div>
 </section>
@@ -1121,7 +1121,24 @@ function renderAttendance(){
  })):'<div class="empty">هنوز سابقه‌ای ثبت نشده است.</div>';
 }
 function renderCalendar(){let events=[...db.exams.map(x=>({date:x.date,title:'امتحان '+x.subject,kind:'امتحان'})),...db.tasks.filter(x=>!x.done&&x.due).map(x=>({date:x.due,title:'مهلت '+x.title,kind:'تکلیف'}))].sort((a,b)=>a.date.localeCompare(b.date));$('calendarList').innerHTML=events.length?table(['تاریخ','رویداد','نوع'],events.map(x=>`<tr><td>${esc(dateWithParity(x.date))}</td><td>${esc(x.title)}</td><td><span class="tag">${x.kind}</span></td></tr>`)):'رویدادی ثبت نشده.'}
-function renderHome(){const classGrades=db.grades.map(x=>normalizedGrade(x)),reportGrades=(db.reportGrades||[]).map(x=>Number(x.score)/(Number(x.maxScore)||20)*20),allGrades=classGrades.concat(reportGrades);let avg=allGrades.length?allGrades.reduce((s,x)=>s+x,0)/allGrades.length:null;$('avgAll').textContent=avg===null?'—':fa(avg);$('examTotal').textContent=fa(db.exams.filter(x=>countdown(x.date)>=0).length);$('taskOpen').textContent=fa(db.tasks.filter(x=>!x.done).length);$('gradeTotal').textContent=fa(allGrades.length);let names=[...new Set(db.grades.map(x=>x.subject))];$('subjectProgress').innerHTML=names.length?names.map(n=>{let a=db.grades.filter(x=>x.subject===n),v=a.reduce((s,x)=>s+normalizedGrade(x),0)/a.length;return `<div class="subject"><b>${esc(n)}</b><small>میانگین ${fa(v)} از ۲۰</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,v*5))}%"></i></div></div>`}).join(''):'<div class="empty">برای دیدن پیشرفت، نمره ثبت کن.</div>';renderHomeReportChart()}
+function renderHome(){const classGrades=db.grades.map(x=>normalizedGrade(x)),reportGrades=(db.reportGrades||[]).map(x=>Number(x.score)/(Number(x.maxScore)||20)*20),allGrades=classGrades.concat(reportGrades);let avg=allGrades.length?allGrades.reduce((s,x)=>s+x,0)/allGrades.length:null;$('avgAll').textContent=avg===null?'—':fa(avg);$('examTotal').textContent=fa(db.exams.filter(x=>countdown(x.date)>=0).length);$('taskOpen').textContent=fa(db.tasks.filter(x=>!x.done).length);$('gradeTotal').textContent=fa(allGrades.length);let names=[...new Set(db.grades.map(x=>x.subject))];$('subjectProgress').innerHTML=names.length?names.map(n=>{let a=db.grades.filter(x=>x.subject===n),v=a.reduce((s,x)=>s+normalizedGrade(x),0)/a.length;return `<div class="subject"><b>${esc(n)}</b><small>میانگین ${fa(v)} از ۲۰</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,v*5))}%"></i></div></div>`}).join(''):'<div class="empty">برای دیدن پیشرفت، نمره ثبت کن.</div>';renderHomeReportChart();renderInsights()
+function renderInsights(){
+ const el=$('insightsContent');if(!el)return;
+ const order=['مهر','آبان','آذر','دی','بهمن','اسفند','فروردین','اردیبهشت','خرداد'];
+ const months=[...new Set((db.reportGrades||[]).map(x=>x.month).filter(m=>order.includes(m)))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+ const monthly=months.map(m=>{const a=db.reportGrades.filter(x=>x.month===m),v=a.reduce((s,x)=>s+Number(x.score)/(Number(x.maxScore)||20)*20,0)/a.length;return {month:m,avg:v,count:a.length};});
+ const latest=monthly[monthly.length-1],previous=monthly[monthly.length-2],change=latest&&previous?latest.avg-previous.avg:null;
+ const useReport=!!(db.reportGrades&&db.reportGrades.length),source=useReport?db.reportGrades:(db.grades||[]),groups={};
+ source.forEach(x=>{const n=String(x.subject||'').trim();if(!n)return;const v=useReport?Number(x.score)/(Number(x.maxScore)||20)*20:normalizedGrade(x);(groups[n]||(groups[n]=[])).push(v);});
+ const subjects=Object.entries(groups).map(([name,vals])=>({name,avg:vals.reduce((a,b)=>a+b,0)/vals.length})).sort((a,b)=>a.avg-b.avg);
+ const weak=subjects.slice(0,3),strong=[...subjects].sort((a,b)=>b.avg-a.avg).slice(0,3);
+ const metric=(label,value,detail)=>'<div class="subject"><b>'+label+'</b><small>'+value+'</small><small>'+detail+'</small></div>';
+ let html=metric('آخرین میانگین ماهانه',latest?fa(latest.avg.toFixed(2))+' از ۲۰':'—',latest?'ماه '+esc(latest.month)+' · '+fa(latest.count)+' درس':'هنوز کارنامه‌ای ثبت نشده');
+ html+=metric('تغییر نسبت به ماه قبل',change===null?'—':(change>0?'+':'')+fa(change.toFixed(2))+' نمره',change===null?'برای مقایسه، حداقل دو ماه ثبت کن':change>0?'عملکرد بهتر شده است':change<0?'نیاز به توجه بیشتر':'بدون تغییر');
+ html+='<div class="subject"><b>درس‌های نیازمند تمرین</b>'+(weak.length?weak.map(x=>'<small>'+esc(x.name)+' · '+fa(x.avg.toFixed(2))+' از ۲۰</small>').join(''):'<small>هنوز نمره‌ای ثبت نشده است.</small>')+'</div>';
+ html+='<div class="subject"><b>بهترین درس‌ها</b>'+(strong.length?strong.map(x=>'<small>'+esc(x.name)+' · '+fa(x.avg.toFixed(2))+' از ۲۰</small>').join(''):'<small>هنوز نمره‌ای ثبت نشده است.</small>')+'</div>';
+ el.innerHTML=html;
+}
 function seedOfficialTimetable(){
  const rows=[
  ['شنبه',1,'املا و انشا'],['شنبه',2,'هنر'],['شنبه',3,'فارسی'],
@@ -1484,7 +1501,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--primary) 5%,transparent)}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
-</style><script>
+/* v2.2 academic insights */\n#insightsContent .subject{min-height:112px;background:linear-gradient(145deg,var(--card),var(--bg));}\n#insightsContent .subject b{display:block;color:var(--primary);font-size:13px;margin-bottom:8px}\n#insightsContent .subject small{font-size:11px;line-height:2}\n@media(max-width:600px){#insightsContent .subject{min-height:100px}}\n</style><script>
 (function(){
  const $=id=>document.getElementById(id),days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];let done=null,focus=null;
  function close(v){const r=$('actionDialog');r.classList.remove('open');document.body.style.overflow='';const cb=done;done=null;if(focus&&focus.focus)focus.focus();if(cb)cb(v);}
