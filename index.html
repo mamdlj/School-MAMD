@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6558e8"><meta name="description" content="دستیار هوشمند برنامه‌ریزی و پیگیری درس‌ها">
-<link rel="manifest" href="./manifest.webmanifest"><title>School MAMD | نسخه ۲.۱</title>
+<link rel="manifest" href="./manifest.webmanifest"><title>School MAMD | نسخه ۲.۲</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
 :root{--bg:#f4f6fc;--card:#fff;--text:#172033;--muted:#5d6781;--line:#e7eaf2;--primary:#6558e8;--soft:#efedff;--green:#159b72;--red:#df555d;--orange:#d88a24;--shadow:0 10px 32px #202b4b0c}
@@ -718,10 +718,10 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px #6558e82e,0 10px 24
 <section class="page" id="calendar"><div class="panel"><h2>تقویم رویدادها</h2><p class="hint">امتحان‌ها و مهلت تکالیف ثبت‌شده در این بخش کنار هم نمایش داده می‌شوند.</p><div id="calendarList"></div></div></section>
 <section class="page" id="settings"><div class="panel"><h2>پروفایل دانش‌آموز</h2><div class="row3"><div><label>نام و نام خانوادگی</label><input id="pName" placeholder="نام دانش‌آموز"></div><div><label>پایه</label><select id="pClass"><option>هفتم</option><option selected>هشتم</option><option>نهم</option><option>دهم</option><option>یازدهم</option><option>دوازدهم</option></select></div><div><label>کلاس</label><input id="pRoom" placeholder="مثلاً ۸/۲"></div><div><label>سال تحصیلی</label><input id="pYear" value="۱۴۰۵-۱۴۰۶"></div></div><button class="btn primary actions" onclick="saveProfile()">ذخیره پروفایل</button></div>
 <div class="panel"><h2>اعلان‌ها و یادآوری</h2><p class="hint">در صورت پشتیبانی مرورگر، اجازه اعلان را فعال کن. یادآوری خودکار در زمان بسته بودن مرورگر تضمین‌شده نیست.</p><button class="btn soft" onclick="enableNotifications()">فعال‌سازی اعلان مرورگر</button></div>
-<div class="panel"><h2>پشتیبان‌گیری و بازیابی</h2><div class="actions no-print"><button class="btn soft" onclick="backup()">دانلود نسخه پشتیبان</button><label class="btn soft" style="margin:0">بازیابی از فایل<input type="file" accept="application/json" id="restoreFile" hidden onchange="restoreBackup(event)"></label></div><p class="hint">فایل پشتیبان شامل پروفایل، برنامه هفتگی، امتحان‌ها، نمره‌ها و تکالیف است.</p></div>
+<div class="panel"><h2>پشتیبان‌گیری و بازیابی</h2><div class="actions no-print"><button class="btn soft" onclick="backup()">دانلود نسخه پشتیبان</button><label class="btn soft" style="margin:0">بازیابی از فایل<input type="file" accept="application/json" id="restoreFile" hidden onchange="restoreBackup(event)"></label></div><p class="hint">فایل پشتیبان شامل پروفایل، برنامه هفتگی، امتحان‌ها، نمره‌ها، تکالیف، حضور و غیاب و تنظیمات است. بازیابی، اطلاعات فعلی را جایگزین می‌کند و قبل از آن تأیید می‌گیرد. فایل‌های پشتیبان نسخه‌های قبلی نیز پشتیبانی می‌شوند.</p></div>
 <div class="panel"><h2>وضعیت قبولی و نتیجه سال</h2><div class="row"><div><label>وضعیت</label><select id="passStatus" onchange="savePass()"><option>هنوز مشخص نیست</option><option>قبول شدم</option><option>نیاز به تلاش بیشتر / تجدید</option></select></div><div><label>یادداشت</label><input id="passNote" placeholder="یادداشت شخصی" onchange="savePass()"></div></div></div>
 <div class="panel"><h2>حریم خصوصی و ذخیره‌سازی</h2><p class="hint">اطلاعات ابتدا روی همین مرورگر و دستگاه ذخیره می‌شود. با ساخت حساب یا ورود به حساب ابری و اتصال اینترنت، اطلاعات بین دستگاه‌ها همگام‌سازی می‌شود. پس از خروج از حساب ابری، نسخه محلی اطلاعات روی همین دستگاه باقی می‌ماند. در حالت آفلاین نیز می‌توانی با اطلاعات محلی کار کنی؛ تغییرات پس از اتصال و ورود دوباره همگام می‌شوند. برای اطمینان، هر چند وقت یک‌بار نسخه پشتیبان بگیر.</p><div class="actions"><button class="btn soft" onclick="cloudLogout()">خروج از حساب ابری</button><button class="btn soft" onclick="runStorageCheck()">بررسی ذخیره‌سازی</button><button class="btn danger" onclick="clearAll()">پاک‌کردن همه اطلاعات این دستگاه</button></div></div></section>
-<footer>School MAMD v2.1 · ساخته‌شده برای برنامه‌ریزی بهتر<br><span class="footer-credit">ساخته شده با ❤️ <strong>solodeveloperLab</strong></span></footer></main><div id="toast"></div>
+<footer>School MAMD v2.2 · ساخته‌شده برای برنامه‌ریزی بهتر<br><span class="footer-credit">ساخته شده با ❤️ <strong>solodeveloperLab</strong></span></footer></main><div id="toast"></div>
 <script>
 const KEY='school_mamd_v2';
 const defaults={profile:{name:'',cls:'هشتم',room:'',year:'۱۴۰۵-۱۴۰۶',pass:'هنوز مشخص نیست',passNote:''},timetable:[],exams:[],grades:[],reportGrades:[],tasks:[],attendance:[],theme:'light'};
@@ -1150,8 +1150,39 @@ function renderAll(){
   if(cloudToken)cloudQueue=cloudQueue.then(saveCloudNow).catch(console.error);
  }
  renderWeeklyEditor();let p=db.profile;$('headName').textContent=p.name||'دانش‌آموز';$('headClass').textContent='پایه '+p.cls+(p.room?' · '+p.room:'');$('headYear').textContent='سال تحصیلی '+p.year;renderTT();renderExams();renderAttendance();renderGrades();renderReportGrades();renderTasks();renderCalendar();renderHome()}
-function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='School-MAMD-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.profile||!Array.isArray(x.grades)||!Array.isArray(x.exams))throw Error();db={...defaults,...x};persist();toast('نسخه پشتیبان بازیابی شد.')}catch{toast('فایل پشتیبان معتبر نیست.')}};r.readAsText(f);e.target.value=''}
+function backup(){
+ const payload={app:'School MAMD',version:'2.2',exportedAt:new Date().toISOString(),data:db};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);
+ a.href=url;a.download='School-MAMD-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ toast('نسخه پشتیبان آماده دانلود شد.');
+}
+async function restoreBackup(e){
+ const input=e.target,file=input.files&&input.files[0];if(!file)return;
+ if(file.size>10*1024*1024){toast('حجم فایل پشتیبان نباید بیشتر از ۱۰ مگابایت باشد.');input.value='';return;}
+ try{
+  const raw=await file.text(),parsed=JSON.parse(raw),x=parsed&&parsed.app==='School MAMD'&&parsed.data?parsed.data:parsed;
+  const arrays=['timetable','exams','grades','reportGrades','tasks','attendance'];
+  if(!x||typeof x!=='object'||Array.isArray(x)||!x.profile||typeof x.profile!=='object'||arrays.some(k=>x[k]!==undefined&&!Array.isArray(x[k]))){
+   throw Error('ساختار فایل پشتیبان معتبر نیست.');
+  }
+  const ok=await ask({title:'بازیابی نسخه پشتیبان',message:'اطلاعات فعلی این برنامه با اطلاعات داخل فایل جایگزین می‌شود. قبل از ادامه، مطمئن شو فایل متعلق به School MAMD است. پیشنهاد می‌شود ابتدا از اطلاعات فعلی نسخه پشتیبان بگیری.',ok:'بله، بازیابی کن',danger:true});
+  if(!ok)return;
+  db={...defaults,...x,profile:{...defaults.profile,...x.profile},
+   timetable:Array.isArray(x.timetable)?x.timetable:[],
+   exams:Array.isArray(x.exams)?x.exams:[],
+   grades:Array.isArray(x.grades)?x.grades:[],
+   reportGrades:Array.isArray(x.reportGrades)?x.reportGrades:[],
+   tasks:Array.isArray(x.tasks)?x.tasks:[],
+   attendance:Array.isArray(x.attendance)?x.attendance:[]};
+  persist();applyTheme();
+  $('pName').value=db.profile.name||'';$('pClass').value=db.profile.cls||'هشتم';$('pRoom').value=db.profile.room||'';$('pYear').value=db.profile.year||'۱۴۰۵-۱۴۰۶';
+  $('passStatus').value=db.profile.pass||'هنوز مشخص نیست';$('passNote').value=db.profile.passNote||'';
+  toast('بازیابی انجام شد و اطلاعات ذخیره شدند.');
+ }catch(err){console.error(err);toast('فایل انتخاب‌شده معتبر نیست یا قابل خواندن نیست.');}
+ finally{input.value='';}
+}
 function clearAll(){toast('برای پاک‌کردن اطلاعات، پنجره تأیید را باز کن.')}
 async function enableNotifications(){if(!('Notification'in window))return toast('مرورگر از اعلان پشتیبانی نمی‌کند.');let p=await Notification.requestPermission();toast(p==='granted'?'اعلان مرورگر فعال شد.':'اجازه اعلان داده نشد.');if(p==='granted')new Notification('School MAMD',{body:'اعلان‌ها فعال شدند.'})}
 function applyTheme(){document.documentElement.dataset.theme=db.theme;$('themeBtn').textContent=db.theme==='dark'?'☀️ حالت روشن':'🌙 حالت شب'}
